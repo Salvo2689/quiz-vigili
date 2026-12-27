@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz Vigilanza">
+<meta name="theme-color" content="#1b4fa8">
+<title>Quiz Vigilanza Floridia</title>
+<meta name="claude:search" content="Simulatore di quiz a risposta multipla per il concorso da istruttore di vigilanza (Polizia Locale). Si avvia una prova con timer, si consegna e si leggono esito e correzioni. Gli errori vengono salvati con il numero di volte in cui ogni domanda è stata sbagliata, per rifare quiz sui soli errori o sugli errori frequenti. Aspetto sobrio blu e bianco, tipo app di studio o test d'esame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Piano: strumento a una colonna (max 860px), barra in alto fissa, schede piatte con bordo; blu divisa come accento, semantici separati */
+:root{--bg:#f3f5f9;--card:#ffffff;--ink:#17202e;--mute:#5d6878;--line:#d9dee8;--acc:#1b4fa8;--acc-ink:#ffffff;--acc-soft:#e6edf9;--ok:#1a7f4b;--ok-soft:#e2f3e9;--ko:#b3261e;--ko-soft:#fbe7e5;--warn:#9a6200;--warn-soft:#fdf0d5;--disp:"Archivo",system-ui,sans-serif;--body:"Public Sans",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f141c;--card:#182030;--ink:#e8ecf3;--mute:#9aa6b8;--line:#2b3649;--acc:#7da7ee;--acc-ink:#0c1422;--acc-soft:#1d2b45;--ok:#5fcf93;--ok-soft:#153224;--ko:#f28b82;--ko-soft:#3a1b19;--warn:#f0bd5b;--warn-soft:#3a2c10}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f141c;--card:#182030;--ink:#e8ecf3;--mute:#9aa6b8;--line:#2b3649;--acc:#7da7ee;--acc-ink:#0c1422;--acc-soft:#1d2b45;--ok:#5fcf93;--ok-soft:#153224;--ko:#f28b82;--ko-soft:#3a1b19;--warn:#f0bd5b;--warn-soft:#3a2c10}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.top-in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-family:var(--disp);font-weight:800;font-size:17px;margin-right:auto;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--acc);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid var(--acc-ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.tab{border:1px solid transparent;background:none;border-radius:8px;padding:6px 12px;font-weight:600;color:var(--mute)}
+.tab[aria-current="true"]{background:var(--acc-soft);color:var(--acc)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--acc-soft);color:var(--acc)}
+.chip.ko{background:var(--ko-soft);color:var(--ko)}.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}
+[hidden]{display:none!important}
+</style>
+<header class="top"><div class="top-in">
+  <div class="brand"><i></i>Quiz Vigilanza Floridia</div>
+  <button class="tab" data-go="home" aria-current="true">Inizio</button>
+  <button class="tab" data-go="errori">Errori</button>
+  <button class="tab" data-go="storico">Storico</button>
+  <button class="btn sm" id="install" hidden>Installa come app</button>
+</div></header>
+
+<main id="app">
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-family:var(--disp);font-size:26px;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--mute)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mode{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.mode h3{font-size:18px}.mode p{margin:0;flex:1}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opts label{display:grid;gap:4px;font-size:14px;font-weight:600}
+select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+.mats{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 16px;margin-top:8px}
+.mats label{display:flex;gap:8px;align-items:flex-start;font-size:14.5px}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.modes,.opts,.mats{grid-template-columns:1fr}}
+</style>
+<section id="v-home" style="display:grid;gap:16px">
+  <div class="tiles">
+    <div class="tile"><b id="t-banca">–</b><span>domande in banca</span></div>
+    <div class="tile"><b id="t-prove">0</b><span>prove svolte</span></div>
+    <div class="tile"><b id="t-err">0</b><span>errori da ripassare</span></div>
+    <div class="tile"><b id="t-freq">0</b><span>errori frequenti</span></div>
+  </div>
+  <div class="modes">
+    <div class="card mode"><h3>Simulazione</h3><p class="small mute">Domande a caso dalle materie scelte, con timer, esito e correzioni.</p><button class="btn pri" data-start="esame">Inizia la prova</button></div>
+    <div class="card mode"><h3>Quiz errori</h3><p class="small mute">Solo le domande che hai sbagliato e non hai ancora imparato.</p><button class="btn pri" data-start="errori" id="b-err">Ripassa gli errori</button></div>
+    <div class="card mode"><h3>Errori frequenti</h3><p class="small mute">Le domande sbagliate 2 o più volte. Più le sbagli, più volte te le richiede.</p><button class="btn pri" data-start="frequenti" id="b-freq">Allena i frequenti</button></div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:18px;margin-bottom:12px">Impostazioni della prova</h2>
+    <div class="opts">
+      <label for="o-n">Numero di domande<select id="o-n"><option>10</option><option>20</option><option selected>30</option><option>40</option><option>60</option></select></label>
+      <label for="o-t">Tempo<select id="o-t"><option value="auto" selected>1 minuto a domanda</option><option value="15">15 minuti</option><option value="30">30 minuti</option><option value="45">45 minuti</option><option value="60">60 minuti</option><option value="0">Senza timer</option></select></label>
+      <label for="o-c">Correzione<select id="o-c"><option value="fine" selected>Alla consegna (esame)</option><option value="subito">Dopo ogni risposta (studio)</option></select></label>
+    </div>
+    <p class="small mute" style="margin:14px 0 0">Materie della simulazione <button class="btn sm" id="m-all" style="margin-left:8px">Tutte</button> <button class="btn sm" id="m-none">Nessuna</button></p>
+    <div class="mats" id="mats"></div>
+    <p class="small mute" id="home-msg" style="margin:12px 0 0"></p>
+  </div>
+  <details class="card">
+    <summary style="font-weight:700;cursor:pointer">Aggiungi le tue domande</summary>
+    <p class="small mute">Una domanda per riga, con i campi separati da una barra verticale. La prima risposta è quella giusta; l'app le mescola da sola.<br><code>Materia | Domanda | Risposta giusta | Risposta sbagliata | Risposta sbagliata</code></p>
+    <textarea id="imp" rows="5" style="width:100%" placeholder="Codice della strada | Limite di velocità nei centri abitati? | 50 km/h | 70 km/h | 40 km/h"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="imp-go">Aggiungi alla banca</button><span class="small mute" id="imp-msg"></span></div>
+  </details>
+  <p class="small mute" style="margin:0">Le domande sono state scritte per esercitarsi sulle materie del bando: non sono la banca dati ufficiale del concorso. Le risposte delle domande attive sono state confrontate con i testi di legge consultati online il 9 dicembre 2026, comprese le leggi regionali siciliane. Versione GitHub 1 (27 dicembre 2026), banca dati 6, con lettura vocale e sincronizzazione.</p>
+</section>
+
+<style>
+.qbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.timer{font-family:var(--disp);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;padding:4px 12px;border-radius:10px;background:var(--acc-soft);color:var(--acc)}
+.timer.low{background:var(--ko-soft);color:var(--ko)}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0}
+.qtext{font-size:19px;font-weight:600;margin:10px 0 14px;line-height:1.4}
+.ans{display:grid;gap:10px}
+.an{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px}
+.an:hover{border-color:var(--acc)}
+.an b{flex:none;width:28px;height:28px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-family:var(--disp)}
+.an.sel{border-color:var(--acc);background:var(--acc-soft)}.an.sel b{background:var(--acc);color:var(--acc-ink)}
+.an.right{border-color:var(--ok);background:var(--ok-soft)}.an.right b{background:var(--ok);color:var(--card)}
+.an.wrong{border-color:var(--ko);background:var(--ko-soft)}.an.wrong b{background:var(--ko);color:var(--card)}
+.expl{border-left:4px solid var(--acc);background:var(--acc-soft);padding:10px 12px;border-radius:0 10px 10px 0;margin-top:12px;font-size:15px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.dot.done{background:var(--acc-soft);border-color:var(--acc-soft);color:var(--acc)}
+.dot.flag{box-shadow:inset 0 -4px 0 var(--warn)}
+.dot.cur{border-color:var(--acc);border-width:2px}
+.dot.g{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-soft)}.dot.r{background:var(--ko-soft);color:var(--ko);border-color:var(--ko-soft)}
+.confirm{border-color:var(--warn);background:var(--warn-soft)}
+</style>
+<section id="v-quiz" hidden style="display:grid;gap:14px">
+  <div class="card" style="display:grid;gap:10px">
+    <div class="qbar"><strong id="q-pos" style="margin-right:auto"></strong><span class="timer" id="q-timer" aria-live="off"></span><button class="btn sm" id="q-voice" aria-pressed="false">Lettura: spenta</button><button class="btn sm" id="q-rep" hidden>Ripeti</button><button class="btn sm" id="q-quit">Abbandona</button><button class="btn sm pri" id="q-end">Consegna</button></div>
+    <div class="prog"><i id="q-prog"></i></div>
+  </div>
+  <div class="card confirm" id="q-confirm" hidden><div class="row"><span id="q-confirm-t" style="margin-right:auto;font-weight:600"></span><button class="btn sm" id="q-no">Torna alla prova</button><button class="btn sm pri" id="q-yes">Conferma</button></div></div>
+  <div class="card">
+    <div class="row"><span class="chip" id="q-mat"></span><span class="chip ko" id="q-cnt" hidden></span></div>
+    <div class="qtext" id="q-text"></div>
+    <div class="ans" id="q-ans"></div>
+    <div class="expl" id="q-expl" hidden></div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="q-prev">Indietro</button><button class="btn" id="q-flag">Segna per dopo</button><button class="btn pri" id="q-next" style="margin-left:auto">Avanti</button></div>
+  </div>
+  <div class="card"><div class="dots" id="q-dots"></div><p class="small mute" style="margin:10px 0 0">Tastiera: A, B, C per rispondere, frecce per spostarti. In viaggio: premi «Lettura» e l'app legge domanda e risposte; meglio con correzione subito e senza timer.</p></div>
+</section>
+
+<style>
+.esito{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.score{font-family:var(--disp);font-weight:800;font-size:54px;line-height:1;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 120px 56px;gap:10px;align-items:center;font-size:14.5px;padding:5px 0}
+.bar .tr{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--ok)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.item{border-top:1px solid var(--line);padding:14px 0}.item:first-child{border-top:0}
+.item .q{font-weight:600;margin:6px 0}
+.item p{margin:3px 0;font-size:15px}
+.ok-t{color:var(--ok);font-weight:600}.ko-t{color:var(--ko);font-weight:600}
+@media (max-width:520px){.bar{grid-template-columns:1fr 56px}.bar .tr{display:none}}
+</style>
+<section id="v-esito" hidden style="display:grid;gap:14px">
+  <div class="card esito">
+    <div><div class="score" id="e-score"></div><div class="mute small" id="e-sub"></div></div>
+    <div style="flex:1;min-width:220px"><span class="chip" id="e-verd"></span><p id="e-line" style="margin:8px 0 0"></p></div>
+    <div class="row"><button class="btn" data-go="home">Nuova prova</button><button class="btn pri" id="e-redo" hidden>Rifai solo gli errori di questa prova</button></div>
+  </div>
+  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">Per materia</h2><div id="e-mat"></div></div>
+  <div class="card"><div class="row" style="margin-bottom:6px"><h2 style="font-size:18px;margin-right:auto">Correzioni</h2><button class="btn sm" id="e-filter">Mostra solo le sbagliate</button></div><div id="e-list"></div></div>
+</section>
+
+<section id="v-errori" hidden style="display:grid;gap:14px">
+  <div class="card">
+    <div class="row"><h2 style="font-size:20px;margin-right:auto">Archivio errori</h2><select id="er-f" aria-label="Filtro"><option value="att">Da ripassare</option><option value="freq">Frequenti (2 o più volte)</option><option value="tutti">Tutti, anche imparati</option></select></div>
+    <p class="small mute" style="margin:8px 0 0">Ogni domanda mostra quante volte l'hai sbagliata. Esce dal ripasso quando rispondi giusto due volte di fila; se la sbagli di nuovo, rientra.</p>
+  </div>
+  <div class="card" id="er-list"></div>
+  <div class="card" style="display:grid;gap:10px" id="sync-card">
+    <h2 style="font-size:17px">Sincronizzazione Mac ↔ iPhone</h2>
+    <p class="small mute" style="margin:0">Prove, errori e conteggi si salvano in un Gist segreto del tuo account GitHub. Incolla qui il token (solo permesso <code>gist</code>): lo fai una volta su ogni dispositivo.</p>
+    <div class="row"><input type="password" id="gh-tok" placeholder="Token GitHub (ghp_…)" autocomplete="off" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"><button class="btn sm pri" id="gh-go">Collega</button><button class="btn sm" id="gh-now" hidden>Sincronizza ora</button><button class="btn sm" id="gh-off" hidden>Scollega</button></div>
+    <p class="small" id="gh-msg" style="margin:0"></p>
+    <h2 style="font-size:17px;margin-top:6px">Copia su file</h2>
+    <p class="small mute" style="margin:0">Per salvare una copia o portare dentro l’archivio della vecchia app Mac (<code>archivio-quiz-vigilanza.json</code> o <code>archivio.json</code>). L’importazione aggiunge, non cancella: per ogni domanda resta il conteggio più completo.</p>
+    <div class="row"><button class="btn sm" id="bk-out">Scarica una copia</button><button class="btn sm" id="mg-b">Importa da file</button><input type="file" id="mg-in" accept=".json,application/json" hidden><span class="small mute" id="mg-msg"></span></div>
+  </div>
+  <div class="card" id="er-reset-box"><div class="row"><span class="small mute" style="margin-right:auto">Cancella errori, conteggi e storico delle prove.</span><button class="btn sm" id="er-reset">Azzera l'archivio</button><button class="btn sm pri" id="er-reset-yes" hidden>Sì, cancella tutto</button></div></div>
+</section>
+
+<section id="v-storico" hidden style="display:grid;gap:14px">
+  <div class="card"><h2 style="font-size:20px;margin-bottom:8px">Storico delle prove</h2><div id="st-list"></div></div>
+</section>
+</main>
+
+<script src="domande.js"></script>
+<script>
+
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LS="quizvig.v1";
+let S={ts:0,stats:{},hist:[],custom:[]};
+try{const r=JSON.parse(localStorage.getItem(LS)||"null");if(r&&r.stats)S=Object.assign(S,r)}catch(e){}
+let col=null,dbReady=false;
+function save(){S.ts=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}pushDb()}
+let pushing=false,pending=false;
+async function pushDb(){if(!dbReady||!col)return;if(pushing){pending=true;return}pushing=true;
+  try{await col.doc("archivio").set({ts:S.ts,stats:S.stats,hist:S.hist});await col.doc("banca").set({ts:S.ts,items:S.custom})}catch(e){console.error(e)}
+  pushing=false;if(pending){pending=false;pushDb()}}
+(async()=>{try{
+  if(!window.claude||!window.claude.use)return;
+  const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+  if(!db||!user)return;const id=await user.id();if(!id)return;
+  col=db.collection("data/users/"+id);
+  const [a,b]=await Promise.all([col.doc("archivio").get(),col.doc("banca").get()]);
+  const cached=s=>s.metadata&&s.metadata.fromCache;
+  if(!a.exists&&cached(a))return;
+  if(a.exists){const d=JSON.parse(JSON.stringify(a.data()));
+    if((d.ts||0)>(S.ts||0)){S.stats=d.stats||{};S.hist=d.hist||[];S.ts=d.ts;
+      if(b.exists){const c=JSON.parse(JSON.stringify(b.data()));S.custom=c.items||[]}
+      try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+      if(!$("#v-home").hidden)home()}}
+  dbReady=true;if(S.ts&&(!a.exists||(a.data().ts||0)<S.ts))pushDb();
+}catch(e){console.error(e)}})();
+
+function bank(){const b=Q.map((r,i)=>({id:"q"+i,m:M[r[0]],q:r[1],o:[r[2],r[3],r[4]],e:r[5]})).filter((q,i)=>!OFF.has(i));
+  S.custom.forEach(c=>b.push({id:c.id,m:c.m,q:c.q,o:c.o,e:""}));return b}
+const stOf=id=>S.stats[id]||{s:0,c:0,k:0};
+const attivo=id=>{const s=stOf(id);return s.s>0&&(s.k||0)<2};
+const freq=id=>{const s=stOf(id);return s.s>=2&&(s.k||0)<2};
+
+function go(v){["home","quiz","esito","errori","storico"].forEach(n=>$("#v-"+n).hidden=n!==v);
+  $$(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.go===v?"true":"false"));
+  if(v==="home")home();if(v==="errori")errori();if(v==="storico")storico();window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){if(T.run)return askQuit(g.dataset.go);go(g.dataset.go)}
+  const s=e.target.closest("[data-start]");if(s)start(s.dataset.start)});
+
+/* ---------- Inizio ---------- */
+let selM=new Set(M);
+function home(){const b=bank(),ms=[...new Set(b.map(q=>q.m))];
+  $("#t-banca").textContent=b.length;$("#t-prove").textContent=S.hist.length;
+  const ne=b.filter(q=>attivo(q.id)).length,nf=b.filter(q=>freq(q.id)).length;
+  $("#t-err").textContent=ne;$("#t-freq").textContent=nf;
+  $("#b-err").disabled=!ne;$("#b-freq").disabled=!nf;
+  ms.forEach(m=>{if(!home.seen.has(m)){home.seen.add(m);selM.add(m)}});
+  $("#mats").innerHTML=ms.map((m,i)=>`<label for="m${i}"><input type="checkbox" id="m${i}" data-m="${esc(m)}" ${selM.has(m)?"checked":""}> <span>${esc(m)} <span class="mute">(${b.filter(q=>q.m===m).length})</span></span></label>`).join("");
+  $("#home-msg").textContent=""}
+home.seen=new Set(M);
+$("#mats").addEventListener("change",e=>{const m=e.target.dataset.m;if(!m)return;e.target.checked?selM.add(m):selM.delete(m)});
+$("#m-all").onclick=()=>{selM=new Set(bank().map(q=>q.m));home()};
+$("#m-none").onclick=()=>{selM=new Set();home()};
+$("#imp-go").onclick=()=>{const rows=$("#imp").value.split("\n").map(r=>r.split("|").map(x=>x.trim())).filter(r=>r.length>=4&&r.every(x=>x));
+  if(!rows.length){$("#imp-msg").textContent="Nessuna riga valida: servono almeno materia, domanda, risposta giusta e una sbagliata.";return}
+  let n=0;rows.forEach(r=>{const key=r[1].toLowerCase();if(S.custom.some(c=>c.q.toLowerCase()===key))return;
+    let h=0;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;S.custom.push({id:"c"+h.toString(36),m:r[0],q:r[1],o:r.slice(2,6)});n++});
+  save();$("#imp").value="";$("#imp-msg").textContent=n+" domande aggiunte.";home()};
+
+/* ---------- Prova ---------- */
+const T={run:false,mode:"",items:[],i:0,left:0,total:0,t0:0,iv:null,subito:false,pendingGo:null};
+function start(mode,forced){const b=bank(),n=+$("#o-n").value;let list;
+  if(forced)list=shuffle(forced);
+  else if(mode==="esame")list=shuffle(b.filter(q=>selM.has(q.m))).slice(0,n);
+  else if(mode==="errori")list=shuffle(b.filter(q=>attivo(q.id))).slice(0,n);
+  else{const p=b.filter(q=>freq(q.id)).sort((x,y)=>stOf(y.id).s-stOf(x.id).s).slice(0,n);list=[];
+    p.forEach(q=>{for(let k=0;k<Math.min(stOf(q.id).s,3);k++)list.push(q)});list=shuffle(list);
+    for(let i=1;i<list.length;i++)if(list[i]===list[i-1]){const j=list.findIndex((x,k)=>k>i&&x!==list[i]);if(j>0)[list[i],list[j]]=[list[j],list[i]]}}
+  if(!list.length){$("#home-msg").textContent=mode==="esame"?"Scegli almeno una materia per iniziare.":"Non ci sono ancora domande per questa modalità.";return}
+  T.mode=forced?"errori":mode;T.items=list.map(q=>({q,ord:shuffle(q.o.map((_,k)=>k)),a:null,flag:false}));T.i=0;
+  T.subito=$("#o-c").value==="subito";const tv=$("#o-t").value;T.total=tv==="auto"?list.length*60:+tv*60;T.left=T.total;T.t0=Date.now();T.run=true;
+  clearInterval(T.iv);if(T.total)T.iv=setInterval(tick,1000);
+  $("#q-confirm").hidden=true;go("quiz");draw();drawTimer()}
+function tick(){T.left=Math.max(0,T.total-Math.round((Date.now()-T.t0)/1000));drawTimer();if(T.left<=0)finish()}
+function drawTimer(){const el=$("#q-timer");if(!T.total){el.textContent="Senza timer";el.classList.remove("low");return}
+  el.textContent=String(Math.floor(T.left/60)).padStart(2,"0")+":"+String(T.left%60).padStart(2,"0");el.classList.toggle("low",T.left<=60)}
+function draw(){const it=T.items[T.i],n=T.items.length,done=T.items.filter(x=>x.a!==null).length;
+  $("#q-pos").textContent=`Domanda ${T.i+1} di ${n}`;$("#q-prog").style.width=(done/n*100)+"%";
+  $("#q-mat").textContent=it.q.m;const s=stOf(it.q.id).s,c=$("#q-cnt");c.hidden=!s;c.textContent=s===1?"Sbagliata 1 volta":`Sbagliata ${s} volte`;
+  $("#q-text").textContent=it.q.q;const lock=T.subito&&it.a!==null;
+  $("#q-ans").innerHTML=it.ord.map((k,p)=>{let cl="an";if(lock){if(k===0)cl+=" right";else if(it.a===k)cl+=" wrong"}else if(it.a===k)cl+=" sel";
+    return `<button class="${cl}" data-k="${k}" ${lock?"disabled":""}><b>${"ABCD"[p]}</b><span>${esc(it.q.o[k])}</span></button>`}).join("");
+  const ex=$("#q-expl");ex.hidden=!lock;if(lock)ex.textContent=(it.a===0?"Giusto. ":"Sbagliato. La risposta corretta è: "+it.q.o[0]+". ")+(it.q.e||"");
+  $("#q-prev").disabled=T.i===0;$("#q-next").textContent=T.i===n-1?"Vai alla consegna":"Avanti";
+  $("#q-flag").textContent=it.flag?"Togli il segno":"Segna per dopo";
+  $("#q-dots").innerHTML=T.items.map((x,i)=>`<button class="dot${x.a!==null?" done":""}${x.flag?" flag":""}${i===T.i?" cur":""}" data-i="${i}" aria-label="Domanda ${i+1}">${i+1}</button>`).join("")}
+$("#q-ans").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const it=T.items[T.i];if(T.subito&&it.a!==null)return;it.a=+b.dataset.k;draw()};
+$("#q-dots").onclick=e=>{const b=e.target.closest("[data-i]");if(b){T.i=+b.dataset.i;draw()}};
+$("#q-prev").onclick=()=>{if(T.i>0){T.i--;draw()}};
+$("#q-next").onclick=()=>{if(T.i<T.items.length-1){T.i++;draw()}else askEnd()};
+$("#q-flag").onclick=()=>{T.items[T.i].flag=!T.items[T.i].flag;draw()};
+$("#q-end").onclick=askEnd;$("#q-quit").onclick=()=>askQuit("home");
+function askEnd(){const miss=T.items.filter(x=>x.a===null).length;T.pendingGo=null;
+  $("#q-confirm-t").textContent=miss?`Hai ${miss} domande senza risposta. Vuoi consegnare?`:"Vuoi consegnare la prova?";$("#q-confirm").hidden=false;$("#q-yes").focus()}
+function askQuit(to){T.pendingGo=to;$("#q-confirm-t").textContent="Abbandonare la prova? Le risposte date non verranno salvate.";$("#q-confirm").hidden=false;window.scrollTo(0,0)}
+$("#q-no").onclick=()=>$("#q-confirm").hidden=true;
+$("#q-yes").onclick=()=>{if(T.pendingGo){T.run=false;clearInterval(T.iv);go(T.pendingGo)}else finish()};
+document.addEventListener("keydown",e=>{if(!T.run||e.target.matches("textarea,select,input"))return;const k=e.key.toLowerCase();
+  const p="abcd".indexOf(k);const it=T.items[T.i];
+  if(p>=0&&p<it.ord.length&&!(T.subito&&it.a!==null)){it.a=it.ord[p];draw()}
+  else if(e.key==="ArrowRight"&&T.i<T.items.length-1){T.i++;draw()}else if(e.key==="ArrowLeft"&&T.i>0){T.i--;draw()}});
+
+/* ---------- Esito ---------- */
+let lastWrong=[],onlyWrong=false;
+function finish(){if(!T.run)return;T.run=false;clearInterval(T.iv);const now=Date.now(),sec=Math.round((now-T.t0)/1000);
+  let ok=0,ko=0,nd=0;const perM={};
+  T.items.forEach(it=>{const m=perM[it.q.m]||(perM[it.q.m]={ok:0,n:0});m.n++;
+    if(it.a===null){nd++;return}const s=S.stats[it.q.id]||(S.stats[it.q.id]={s:0,c:0,k:0});
+    if(it.a===0){ok++;m.ok++;s.c++;s.k=(s.k||0)+1}else{ko++;s.s++;s.k=0;s.u=now}});
+  const n=T.items.length,pct=Math.round(ok/n*100);
+  S.hist.unshift({t:now,mode:T.mode,n,ok,ko,nd,sec});S.hist=S.hist.slice(0,80);save();
+  lastWrong=[...new Set(T.items.filter(it=>it.a!==null&&it.a!==0).map(it=>it.q))];
+  $("#e-score").textContent=ok+"/"+n;$("#e-sub").textContent=pct+"% di risposte giuste";
+  const v=$("#e-verd");v.className="chip "+(pct>=70?"ok":"ko");v.textContent=pct>=70?"Sopra la soglia del 70%":"Sotto la soglia del 70%";
+  $("#e-line").textContent=`${ok} giuste, ${ko} sbagliate, ${nd} non date. Tempo impiegato: ${fmt(sec)}. La soglia del 70% corrisponde a 21/30, il minimo che il bando richiede allo scritto e all'orale.`;
+  $("#e-redo").hidden=!lastWrong.length;
+  $("#e-mat").innerHTML=Object.keys(perM).map(m=>{const x=perM[m];return `<div class="bar"><span>${esc(m)}</span><span class="tr"><i style="width:${x.ok/x.n*100}%"></i></span><span>${x.ok}/${x.n}</span></div>`}).join("");
+  onlyWrong=false;list();go("esito")}
+function list(){$("#e-filter").textContent=onlyWrong?"Mostra tutte":"Mostra solo le sbagliate";
+  const rows=T.items.map((it,i)=>({it,i})).filter(r=>!onlyWrong||(r.it.a!==null&&r.it.a!==0));
+  $("#e-list").innerHTML=rows.map(({it,i})=>{const st=it.a===null?["warn","Non data"]:it.a===0?["ok","Giusta"]:["ko","Sbagliata"],s=stOf(it.q.id).s;
+    return `<div class="item"><div class="row"><span class="mute small">${i+1}.</span><span class="chip ${st[0]}">${st[1]}</span><span class="chip">${esc(it.q.m)}</span>${s?`<span class="chip ko">Sbagliata ${s} ${s===1?"volta":"volte"} in tutto</span>`:""}</div>
+    <div class="q">${esc(it.q.q)}</div>${it.a!==null&&it.a!==0?`<p class="ko-t">La tua risposta: ${esc(it.q.o[it.a])}</p>`:""}<p class="ok-t">Risposta corretta: ${esc(it.q.o[0])}</p>${it.q.e?`<p class="mute">${esc(it.q.e)}</p>`:""}</div>`}).join("")||'<p class="mute">Nessuna domanda sbagliata in questa prova.</p>'}
+$("#e-filter").onclick=()=>{onlyWrong=!onlyWrong;list()};
+$("#e-redo").onclick=()=>start("errori",lastWrong);
+const fmt=s=>Math.floor(s/60)+" min "+(s%60)+" s";
+
+/* ---------- Errori e storico ---------- */
+function errori(){const f=$("#er-f").value;let b=bank().filter(q=>stOf(q.id).s>0);
+  if(f==="att")b=b.filter(q=>attivo(q.id));if(f==="freq")b=b.filter(q=>freq(q.id));
+  b.sort((x,y)=>stOf(y.id).s-stOf(x.id).s||(stOf(y.id).u||0)-(stOf(x.id).u||0));
+  $("#er-list").innerHTML=b.map(q=>{const s=stOf(q.id),imp=(s.k||0)>=2;
+    return `<div class="item"><div class="row"><span class="chip ko">Sbagliata ${s.s} ${s.s===1?"volta":"volte"}</span><span class="chip ${imp?"ok":"warn"}">${imp?"Imparata":"Da ripassare"}</span><span class="chip">${esc(q.m)}</span><span class="mute small">giuste: ${s.c}</span></div>
+    <div class="q">${esc(q.q)}</div><p class="ok-t">Risposta corretta: ${esc(q.o[0])}</p>${q.e?`<p class="mute">${esc(q.e)}</p>`:""}</div>`}).join("")||'<p class="mute" style="margin:0">Qui compaiono le domande che sbagli nelle prove. Per ora non ce ne sono.</p>';
+  $("#er-reset-yes").hidden=true}
+$("#er-f").onchange=errori;
+$("#er-reset").onclick=()=>$("#er-reset-yes").hidden=false;
+$("#er-reset-yes").onclick=async()=>{S.stats={};S.hist=[];S.ts=Date.now();keepLocal();errori();if(GH.tok&&GH.id){try{await gh("/gists/"+GH.id,{method:"PATCH",body:JSON.stringify({files:{[GFILE]:{content:JSON.stringify(S)}}})});ghMsg("Archivio azzerato anche online.")}catch(e){ghMsg("Azzerato qui, ma non online: riprova.",true)}}};
+const NOMI={esame:"Simulazione",errori:"Quiz errori",frequenti:"Errori frequenti"};
+function storico(){$("#st-list").innerHTML=S.hist.map(h=>{const p=Math.round(h.ok/h.n*100);
+  return `<div class="bar"><span>${new Date(h.t).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${NOMI[h.mode]||h.mode} <span class="mute">(${fmt(h.sec)})</span></span><span class="tr"><i style="width:${p}%"></i></span><span>${h.ok}/${h.n}</span></div>`}).join("")||'<p class="mute" style="margin:0">Non hai ancora svolto prove.</p>'}
+
+home();
+
+/* ---------- App desktop ---------- */
+function icon(){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+  x.fillStyle="#1b4fa8";x.beginPath();x.roundRect(16,16,224,224,48);x.fill();
+  x.strokeStyle="#fff";x.lineWidth=26;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(74,132);x.lineTo(112,170);x.lineTo(184,90);x.stroke();return c.toDataURL("image/png")}
+(async()=>{try{if(!window.claude||!window.claude.use)return;const d=await window.claude.use("desktop");if(!d)return;
+  if(d.app&&d.app.dock)d.app.dock.setIcon(icon()).catch(()=>{});
+  const btn=$("#install"),offer=st=>{if(st==="opened"||st==="cancelled")return;const open=st==="installed"&&d.install.open;
+    if(open||st==="available"){btn.hidden=false;btn.textContent=open?"Apri l'app":"Installa come app";
+      btn.onclick=()=>d.install[open?"open":"request"]().then(offer,console.error)}else btn.hidden=true};
+  if(d.install&&!d.window)offer(await d.install.state());
+}catch(e){console.error(e)}})();
+
+/* ---------- Lettura vocale (modalità viaggio) ---------- */
+const V={on:false,voice:null,timer:null,ok:!!window.speechSynthesis};
+try{V.on=V.ok&&localStorage.getItem("quizvig.voce")==="1"}catch(e){}
+function pickVoice(){if(!V.ok)return;const vs=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang));
+  V.voice=vs.find(v=>/Alice|Federica|Emma|Luca|Paola|Google/i.test(v.name))||vs[0]||null}
+if(V.ok){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function hush(){clearTimeout(V.timer);if(V.ok)speechSynthesis.cancel()}
+function say(t,done){if(!V.ok)return;hush();
+  const parts=String(t).split(/(?<=[.:;?!])\s+/).filter(x=>x.trim());
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang="it-IT";if(V.voice)u.voice=V.voice;u.rate=1;
+    if(i===parts.length-1&&done)u.onend=done;speechSynthesis.speak(u)})}
+function readQ(){if(!V.on||!T.run)return;const it=T.items[T.i];
+  say(`Domanda ${T.i+1}. ${it.q.q} `+it.ord.map((k,p)=>`${"ABCD"[p]}: ${it.q.o[k]}.`).join(" "))}
+function voiceBtn(){const b=$("#q-voice");if(!V.ok){b.textContent="Lettura non disponibile";b.disabled=true;return}
+  b.textContent=V.on?"Lettura: accesa":"Lettura: spenta";b.setAttribute("aria-pressed",V.on?"true":"false");
+  b.classList.toggle("pri",V.on);$("#q-rep").hidden=!V.on}
+function voiceAnswer(){if(!V.on||!T.run)return;const it=T.items[T.i];
+  const next=()=>{V.timer=setTimeout(()=>{if(!T.run||T.items[T.i]!==it)return;
+    if(T.i<T.items.length-1){T.i++;draw();readQ()}else say("Era l'ultima domanda. Premi Consegna per vedere l'esito.")},1500)};
+  if(T.subito)say((it.a===0?"Giusto. ":"Sbagliato. La risposta corretta è: "+it.q.o[0]+". ")+(it.q.e||""),next);
+  else say("Risposta "+"ABCD"[it.ord.indexOf(it.a)]+".",next)}
+$("#q-voice").onclick=()=>{if(!V.ok)return;V.on=!V.on;try{localStorage.setItem("quizvig.voce",V.on?"1":"0")}catch(e){}
+  voiceBtn();if(V.on)readQ();else hush()};
+$("#q-rep").onclick=readQ;
+{const f=$("#q-ans").onclick;$("#q-ans").onclick=e=>{const it=T.items[T.i],a0=it?it.a:null;f(e);if(T.run&&it.a!==null&&it.a!==a0)voiceAnswer()}}
+["#q-prev","#q-next","#q-dots"].forEach(s=>{const f=$(s).onclick;$(s).onclick=e=>{const i=T.i;f(e);if(T.run&&T.i!==i)readQ()}});
+let kPrev=null;
+document.addEventListener("keydown",()=>{kPrev=T.run?{i:T.i,a:T.items[T.i].a}:null},true);
+document.addEventListener("keydown",()=>{if(!kPrev||!T.run)return;const it=T.items[T.i];
+  if(T.i!==kPrev.i)readQ();else if(it.a!==null&&it.a!==kPrev.a)voiceAnswer();kPrev=null});
+{const s0=start;start=function(m,f){s0(m,f);voiceBtn();if(T.run)readQ()}}
+{const f0=finish;finish=function(){hush();f0()}}
+{const g0=go;go=function(v){if(v!=="quiz")hush();g0(v)}}
+voiceBtn();
+
+/* ---------- Copie su file e sincronizzazione GitHub ---------- */
+function mergeIn(B){if(!B||typeof B.stats!=="object")throw new Error("file non valido");
+  let nq=0,np=0;const tot=x=>(x.s||0)+(x.c||0);
+  Object.entries(B.stats).forEach(([id,b])=>{const a=S.stats[id];
+    if(!a||tot(b)>tot(a)||(tot(b)===tot(a)&&(b.u||0)>(a.u||0))){S.stats[id]=Object.assign({},b);nq++}});
+  const seen=new Set(S.hist.map(x=>x.t));(B.hist||[]).forEach(x=>{if(x&&x.t&&!seen.has(x.t)){S.hist.push(x);seen.add(x.t);np++}});
+  S.hist.sort((x,y)=>y.t-x.t);S.hist=S.hist.slice(0,80);
+  const ids=new Set(S.custom.map(c=>c.id));(B.custom||[]).forEach(c=>{if(c&&c.id&&!ids.has(c.id)){S.custom.push(c);ids.add(c.id)}});
+  return {nq,np}}
+function keepLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function refresh(){if(!$("#v-home").hidden)home();if(!$("#v-errori").hidden)errori();if(!$("#v-storico").hidden)storico()}
+$("#bk-out").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));
+  a.download="archivio-quiz-vigilanza.json";document.body.appendChild(a);a.click();a.remove()};
+$("#mg-b").onclick=()=>$("#mg-in").click();
+$("#mg-in").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const r=mergeIn(JSON.parse(await f.text()));save();$("#mg-msg").textContent=`Fatto: ${r.np} prove e ${r.nq} domande aggiornate.`;refresh()}
+  catch(err){$("#mg-msg").textContent="Non riesco a leggere il file: scegli il file .json dell’archivio."}
+  e.target.value=""};
+
+const GH={tok:"",id:"",busy:false,again:false,timer:null},GFILE="archivio-quiz-vigilanza.json";
+try{GH.tok=localStorage.getItem("quizvig.gh.tok")||"";GH.id=localStorage.getItem("quizvig.gh.id")||""}catch(e){}
+function ghMsg(t,bad){const m=$("#gh-msg");m.textContent=t;m.style.color=bad?"var(--ko)":""}
+function ghUi(){const on=!!GH.tok;$("#gh-tok").hidden=on;$("#gh-go").hidden=on;$("#gh-now").hidden=!on;$("#gh-off").hidden=!on;
+  if(!on)ghMsg("Non collegato: i dati restano solo su questo dispositivo.")}
+async function gh(path,opt){const r=await fetch("https://api.github.com"+path,Object.assign({cache:"no-store"},opt||{},{headers:{"Authorization":"Bearer "+GH.tok,"Accept":"application/vnd.github+json","Content-Type":"application/json"}}));
+  if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}return r.json()}
+async function ghFind(){for(let p=1;p<=5;p++){const l=await gh(`/gists?per_page=100&page=${p}`);const g=l.find(x=>x.files&&x.files[GFILE]);if(g)return g.id;if(l.length<100)break}return ""}
+async function ghSync(){if(!GH.tok)return;if(GH.busy){GH.again=true;return}GH.busy=true;ghMsg("Sincronizzazione in corso…");
+  try{if(!GH.id){GH.id=await ghFind();
+      if(!GH.id){const g=await gh("/gists",{method:"POST",body:JSON.stringify({description:"Quiz Vigilanza Floridia - archivio (non cancellare)",public:false,files:{[GFILE]:{content:JSON.stringify(S)}}})});GH.id=g.id}
+      try{localStorage.setItem("quizvig.gh.id",GH.id)}catch(e){}}
+    const g=await gh("/gists/"+GH.id),f=g.files[GFILE];
+    if(f){let txt=f.content;if(f.truncated)txt=await (await fetch(f.raw_url,{cache:"no-store"})).text();
+      const R=JSON.parse(txt);if(R&&R.stats){mergeIn(R);if((R.ts||0)>(S.ts||0))S.ts=R.ts;keepLocal();refresh()}}
+    await gh("/gists/"+GH.id,{method:"PATCH",body:JSON.stringify({files:{[GFILE]:{content:JSON.stringify(S)}}})});
+    ghMsg("Sincronizzato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".")}
+  catch(e){if(e.status===401||e.status===403)ghMsg("Il token non è valido o non ha il permesso gist. Scollega e incollane uno nuovo.",true);
+    else if(e.status===404){GH.id="";try{localStorage.removeItem("quizvig.gh.id")}catch(x){}ghMsg("Archivio online non trovato: riprova, ne creo uno nuovo.",true)}
+    else ghMsg("Sincronizzazione non riuscita (sei offline?). Riprovo al prossimo salvataggio.",true)}
+  GH.busy=false;if(GH.again){GH.again=false;ghSync()}}
+pushDb=function(){if(!GH.tok)return;clearTimeout(GH.timer);GH.timer=setTimeout(ghSync,1500)};
+$("#gh-go").onclick=()=>{const t=$("#gh-tok").value.trim();if(!t){ghMsg("Incolla prima il token.",true);return}
+  GH.tok=t;try{localStorage.setItem("quizvig.gh.tok",t)}catch(e){}$("#gh-tok").value="";ghUi();ghSync()};
+$("#gh-now").onclick=ghSync;
+$("#gh-off").onclick=()=>{GH.tok="";GH.id="";try{localStorage.removeItem("quizvig.gh.tok");localStorage.removeItem("quizvig.gh.id")}catch(e){}ghUi()};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!T.run)ghSync()});
+ghUi();if(GH.tok)ghSync();
+</script>
+</body>
+</html>

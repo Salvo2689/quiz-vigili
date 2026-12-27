@@ -1,0 +1,19 @@
+QUIZ VIGILANZA FLORIDIA - versione GitHub
+
+FILE
+- index.html    l'app
+- domande.js    la banca dati delle domande
+- manifest.json, icon-180.png, icon-512.png   icona e nome per iPhone e Mac
+(in futuro: lezioni.js con le lezioni del libro)
+
+AGGIORNARE
+1. Apri il repository quiz-vigilanza su github.com.
+2. Add file > Upload files > trascina SOLO i file nuovi che ti ho mandato.
+3. Commit changes. Dopo 1-2 minuti l'app online e' aggiornata.
+4. Chiudi del tutto l'app e riaprila (su Mac: Cmd+R).
+Lo storico non si perde: sta nel Gist segreto e nel dispositivo, non in questi file.
+
+NON FARE MAI
+- Non cancellare o rinominare i file.
+- Non cancellare il Gist "Quiz Vigilanza Floridia - archivio (non cancellare)".
+- Non scrivere il token in chat o in un file del repository.
