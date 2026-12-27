@@ -53,6 +53,7 @@ main{max-width:860px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:16px}
 <header class="top"><div class="top-in">
   <div class="brand"><i></i>Quiz Vigilanza Floridia</div>
   <button class="tab" data-go="home" aria-current="true">Inizio</button>
+  <button class="tab" data-go="lezioni">Lezioni</button>
   <button class="tab" data-go="errori">Errori</button>
   <button class="tab" data-go="storico">Storico</button>
   <button class="btn sm" id="install" hidden>Installa come app</button>
@@ -92,6 +93,8 @@ select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px 
     <div class="opts">
       <label for="o-n">Numero di domande<select id="o-n"><option>10</option><option>20</option><option selected>30</option><option>40</option><option>60</option></select></label>
       <label for="o-t">Tempo<select id="o-t"><option value="auto" selected>1 minuto a domanda</option><option value="15">15 minuti</option><option value="30">30 minuti</option><option value="45">45 minuti</option><option value="60">60 minuti</option><option value="0">Senza timer</option></select></label>
+      <label for="o-v">Voce per la lettura<select id="o-v"><option value="">Automatica</option></select></label>
+      <label for="o-r">Velocità della voce<select id="o-r"><option value="0.85">Lenta</option><option value="0.95" selected>Normale</option><option value="1.05">Svelta</option></select></label>
       <label for="o-c">Correzione<select id="o-c"><option value="fine" selected>Alla consegna (esame)</option><option value="subito">Dopo ogni risposta (studio)</option></select></label>
     </div>
     <p class="small mute" style="margin:14px 0 0">Materie della simulazione <button class="btn sm" id="m-all" style="margin-left:8px">Tutte</button> <button class="btn sm" id="m-none">Nessuna</button></p>
@@ -104,7 +107,7 @@ select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px 
     <textarea id="imp" rows="5" style="width:100%" placeholder="Codice della strada | Limite di velocità nei centri abitati? | 50 km/h | 70 km/h | 40 km/h"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" id="imp-go">Aggiungi alla banca</button><span class="small mute" id="imp-msg"></span></div>
   </details>
-  <p class="small mute" style="margin:0">Le domande sono state scritte per esercitarsi sulle materie del bando: non sono la banca dati ufficiale del concorso. Le risposte delle domande attive sono state confrontate con i testi di legge consultati online il 9 dicembre 2026, comprese le leggi regionali siciliane. Versione GitHub 1 (27 dicembre 2026), banca dati 6, con lettura vocale e sincronizzazione.</p>
+  <p class="small mute" style="margin:0">Le domande sono state scritte per esercitarsi sulle materie del bando: non sono la banca dati ufficiale del concorso. Le risposte delle domande attive sono state confrontate con i testi di legge consultati online il 9 dicembre 2026, comprese le leggi regionali siciliane. Versione GitHub 2 (27 dicembre 2026), banca dati 6, con lettura vocale e sincronizzazione.</p>
 </section>
 
 <style>
@@ -167,6 +170,38 @@ select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px 
   <div class="card"><div class="row" style="margin-bottom:6px"><h2 style="font-size:18px;margin-right:auto">Correzioni</h2><button class="btn sm" id="e-filter">Mostra solo le sbagliate</button></div><div id="e-list"></div></div>
 </section>
 
+<style>
+.lz-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.lz-item:first-of-type{border-top:0}
+.lz-item h3{font-size:16px;margin:0}
+.lz-bar{position:sticky;top:var(--hdr,58px);z-index:5;background:var(--card);padding:8px 0;border-bottom:1px solid var(--line)}
+#lz-body h2{font-family:var(--disp);font-size:20px;margin:22px 0 8px}
+#lz-body h1{font-family:var(--disp);font-size:24px;margin:4px 0}
+#lz-body p{line-height:1.65;margin:0 0 12px}
+#lz-body .s{border-radius:4px;cursor:pointer;transition:background .15s}
+#lz-body .s.hl{background:#ffe86b;color:#17202e}
+#lz-body .s.rd{outline:2px solid var(--acc);background:var(--acc-soft)}
+#lz-body.hlmode .s:hover{background:#fff3b0;color:#17202e}
+.lz-note{font-size:14px;color:var(--mute)}
+@media print{header.top,.lz-bar,#lz-list,.lz-foot,#v-home,#v-errori,#v-storico{display:none!important}
+ body{background:#fff}main{padding:0}.card{border:0}#lz-body .s.hl{background:#ffe86b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<section id="v-lezioni" hidden style="display:grid;gap:14px">
+  <div class="card" id="lz-list"></div>
+  <article class="card" id="lz-view" hidden>
+    <div class="row lz-bar">
+      <button class="btn sm" id="lz-back">← Indice</button>
+      <button class="btn sm pri" id="lz-play">▶ Ascolta</button>
+      <button class="btn sm" id="lz-stop" hidden>■ Ferma</button>
+      <button class="btn sm" id="lz-hl" aria-pressed="false">✎ Evidenzia</button>
+      <button class="btn sm" id="lz-pdf">PDF / Stampa</button>
+      <button class="btn sm" id="lz-quiz">Quiz del capitolo</button>
+    </div>
+    <p class="lz-note" id="lz-tip">Tocca una frase per ascoltare da lì. Con «Evidenzia» attivo, tocca una frase per colorarla o toglierle il colore.</p>
+    <div id="lz-body"></div>
+    <div class="row lz-foot" style="margin-top:12px"><button class="btn pri" id="lz-done">Segna come letta</button><span class="small mute" id="lz-done-msg"></span></div>
+  </article>
+</section>
 <section id="v-errori" hidden style="display:grid;gap:14px">
   <div class="card">
     <div class="row"><h2 style="font-size:20px;margin-right:auto">Archivio errori</h2><select id="er-f" aria-label="Filtro"><option value="att">Da ripassare</option><option value="freq">Frequenti (2 o più volte)</option><option value="tutti">Tutti, anche imparati</option></select></div>
@@ -191,6 +226,7 @@ select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px 
 </main>
 
 <script src="domande.js"></script>
+<script src="lezioni.js"></script>
 <script>
 
 
@@ -222,15 +258,15 @@ async function pushDb(){if(!dbReady||!col)return;if(pushing){pending=true;return
   dbReady=true;if(S.ts&&(!a.exists||(a.data().ts||0)<S.ts))pushDb();
 }catch(e){console.error(e)}})();
 
-function bank(){const b=Q.map((r,i)=>({id:"q"+i,m:M[r[0]],q:r[1],o:[r[2],r[3],r[4]],e:r[5]})).filter((q,i)=>!OFF.has(i));
+function bank(){const b=Q.map((r,i)=>({id:"q"+i,m:M[r[0]],q:r[1],o:[r[2],r[3],r[4]],e:r[5],lz:r[6]||""})).filter((q,i)=>!OFF.has(i));
   S.custom.forEach(c=>b.push({id:c.id,m:c.m,q:c.q,o:c.o,e:""}));return b}
 const stOf=id=>S.stats[id]||{s:0,c:0,k:0};
 const attivo=id=>{const s=stOf(id);return s.s>0&&(s.k||0)<2};
 const freq=id=>{const s=stOf(id);return s.s>=2&&(s.k||0)<2};
 
-function go(v){["home","quiz","esito","errori","storico"].forEach(n=>$("#v-"+n).hidden=n!==v);
+function go(v){["home","quiz","esito","errori","storico","lezioni"].forEach(n=>$("#v-"+n).hidden=n!==v);
   $$(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.go===v?"true":"false"));
-  if(v==="home")home();if(v==="errori")errori();if(v==="storico")storico();window.scrollTo(0,0)}
+  if(v==="home")home();if(v==="errori")errori();if(v==="storico")storico();if(v==="lezioni")lezioni();else lzStop();window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){if(T.run)return askQuit(g.dataset.go);go(g.dataset.go)}
   const s=e.target.closest("[data-start]");if(s)start(s.dataset.start)});
 
@@ -354,13 +390,19 @@ function icon(){const c=document.createElement("canvas");c.width=c.height=256;co
 /* ---------- Lettura vocale (modalità viaggio) ---------- */
 const V={on:false,voice:null,timer:null,ok:!!window.speechSynthesis};
 try{V.on=V.ok&&localStorage.getItem("quizvig.voce")==="1"}catch(e){}
-function pickVoice(){if(!V.ok)return;const vs=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang));
-  V.voice=vs.find(v=>/Alice|Federica|Emma|Luca|Paola|Google/i.test(v.name))||vs[0]||null}
+function voiceScore(v){const n=v.name;let s=0;
+  if(/premium/i.test(n))s+=40;if(/avanzat|enhanced|migliorat|natural|neural|online/i.test(n))s+=30;
+  if(/Alice|Federica|Luca|Paola|Emma|Elsa|Isabella|Diego|Google/i.test(n))s+=5;if(/compact|eloquence|grandpa|grandma|rocko|shelley|sandy|flo|reed|eddy/i.test(n))s-=30;
+  if(v.lang==="it-IT")s+=3;return s}
+function voiceList(){return speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a))}
+function pickVoice(){if(!V.ok)return;const vs=voiceList();let want="";try{want=localStorage.getItem("quizvig.voce.nome")||""}catch(e){}
+  V.voice=vs.find(v=>v.name===want)||vs[0]||null;
+  const sel=document.getElementById("o-v");if(sel){sel.innerHTML='<option value="">Automatica (la migliore installata)</option>'+vs.map(v=>`<option value="${esc(v.name)}"${v.name===want?" selected":""}>${esc(v.name)}</option>`).join("")}}
 if(V.ok){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function hush(){clearTimeout(V.timer);if(V.ok)speechSynthesis.cancel()}
 function say(t,done){if(!V.ok)return;hush();
-  const parts=String(t).split(/(?<=[.:;?!])\s+/).filter(x=>x.trim());
-  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang="it-IT";if(V.voice)u.voice=V.voice;u.rate=1;
+  const parts=String(t).replace(/([.:;?!])\s+/g,"$1\n").split("\n").filter(x=>x.trim());
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang="it-IT";if(V.voice)u.voice=V.voice;u.rate=V.rate||0.95;
     if(i===parts.length-1&&done)u.onend=done;speechSynthesis.speak(u)})}
 function readQ(){if(!V.on||!T.run)return;const it=T.items[T.i];
   say(`Domanda ${T.i+1}. ${it.q.q} `+it.ord.map((k,p)=>`${"ABCD"[p]}: ${it.q.o[k]}.`).join(" "))}
@@ -384,8 +426,65 @@ document.addEventListener("keydown",()=>{if(!kPrev||!T.run)return;const it=T.ite
 {const s0=start;start=function(m,f){s0(m,f);voiceBtn();if(T.run)readQ()}}
 {const f0=finish;finish=function(){hush();f0()}}
 {const g0=go;go=function(v){if(v!=="quiz")hush();g0(v)}}
+
+try{V.rate=+(localStorage.getItem("quizvig.voce.vel")||0.95)}catch(e){V.rate=0.95}
+{const r=document.getElementById("o-r");if(r){r.value=String(V.rate);r.onchange=()=>{V.rate=+r.value;try{localStorage.setItem("quizvig.voce.vel",r.value)}catch(e){}say("Questa è la velocità scelta.")}}}
+{const s=document.getElementById("o-v");if(s)s.onchange=()=>{try{localStorage.setItem("quizvig.voce.nome",s.value)}catch(e){}pickVoice();say("Ciao, questa è la voce che leggerà le domande.")}}
 voiceBtn();
 
+
+/* ---------- Lezioni ---------- */
+const LZ={cur:null,hlMode:false,i:-1,run:false,sents:[]};
+function lzData(){if(!S.lez)S.lez={done:{},hl:{}};S.lez.done=S.lez.done||{};S.lez.hl=S.lez.hl||{};return S.lez}
+function lzHash(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+const LZ_ABBR=/(^|[\s(])(art|artt|n|nn|lett|c|cc|cfr|es|ecc|D\.Lgs|D\.L|D\.P\.R|D\.M|L|L\.R|R\.D|S\.p\.A)\.$/i;
+function lzSplit(p){const out=[];let cur="";const parts=String(p).trim().split(/\s+/);
+  for(const w of parts){cur+=(cur?" ":"")+w;if(/[.!?]$/.test(w)&&!LZ_ABBR.test(cur.slice(-14)))out.push(cur),cur=""}
+  if(cur)out.push(cur);const res=[];let acc="";
+  for(const s of out){acc+=(acc?" ":"")+s;if(((acc.match(/\*\*/g)||[]).length%2)===0){res.push(acc);acc=""}}
+  if(acc)res.push(acc);return res}
+function lzFmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+function lzQuiz(id){return bank().filter(q=>q.lz===id)}
+function lezioni(){const L=lzData();$("#lz-view").hidden=true;$("#lz-list").hidden=false;
+  const list=(typeof LEZIONI!=="undefined"?LEZIONI:[]);
+  $("#lz-list").innerHTML='<h2 style="font-size:20px;margin-bottom:6px">Lezioni</h2><p class="small mute" style="margin:0 0 6px">Spiegazioni semplici del manuale, controllate sulle leggi in vigore. Puoi ascoltarle, evidenziarle e stamparle.</p>'+
+   (list.length?list.map(l=>{const d=L.done[l.id]&&L.done[l.id].v,n=(L.hl[l.id]&&L.hl[l.id].h||[]).length,nq=lzQuiz(l.id).length;
+     return `<div class="lz-item"><div><h3>${esc(l.titolo)}</h3><div class="small mute">${esc(l.parte)} · ${d?"✓ letta":"da leggere"}${n?` · ${n} evidenziat${n===1?"a":"e"}`:""}${nq?` · ${nq} domande`:""}</div></div><button class="btn sm${d?"":" pri"}" data-lz="${esc(l.id)}">${d?"Rileggi":"Apri"}</button></div>`}).join(""):'<p>Nessuna lezione ancora.</p>')+
+   '<p class="small" style="margin-top:10px"><a href="lezioni.pdf" target="_blank" rel="noopener">Scarica tutte le lezioni in PDF</a></p>'}
+function lzOpen(id){const l=LEZIONI.find(x=>x.id===id);if(!l)return;LZ.cur=l;lzStop();
+  const hl=new Set((lzData().hl[id]||{}).h||[]);LZ.sents=[];
+  let html=`<h1>${esc(l.titolo)}</h1><p class="lz-note">${esc(l.fonte)}</p>`;
+  const push=(t,tag)=>{const k=LZ.sents.length;LZ.sents.push({t:t.replace(/\*\*/g,""),h:lzHash(t)});return `<span class="s${hl.has(lzHash(t))?" hl":""}" data-i="${k}">${lzFmt(t)}</span>`};
+  l.sezioni.forEach(s=>{html+=`<h2>${push(s.h)}</h2>`;s.p.forEach(p=>{html+="<p>"+lzSplit(p).map(x=>push(x)).join(" ")+"</p>"})});
+  $("#lz-body").innerHTML=html;$("#lz-list").hidden=true;$("#lz-view").hidden=false;
+  const d=lzData().done[id];$("#lz-done").textContent=d&&d.v?"Segna come da rileggere":"Segna come letta";$("#lz-done-msg").textContent="";
+  const nq=lzQuiz(id).length;$("#lz-quiz").hidden=!nq;$("#lz-quiz").textContent=`Quiz del capitolo (${nq})`;
+  LZ.hlMode=false;lzHlUi();window.scrollTo(0,0)}
+function lzHlUi(){$("#lz-hl").setAttribute("aria-pressed",LZ.hlMode?"true":"false");$("#lz-hl").classList.toggle("pri",LZ.hlMode);
+  $("#lz-hl").textContent=LZ.hlMode?"✎ Evidenzia: attivo":"✎ Evidenzia";$("#lz-body").classList.toggle("hlmode",LZ.hlMode)}
+function lzSaveHl(){const id=LZ.cur.id,h=$$("#lz-body .s.hl").map(e=>LZ.sents[+e.dataset.i].h);lzData().hl[id]={t:Date.now(),h};save()}
+function lzMark(i){$$("#lz-body .s.rd").forEach(e=>e.classList.remove("rd"));const e=document.querySelector(`#lz-body .s[data-i="${i}"]`);
+  if(e){e.classList.add("rd");const r=e.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-40)e.scrollIntoView({block:"center",behavior:"smooth"})}}
+function lzSpeak(i){if(!LZ.run)return;if(i>=LZ.sents.length){lzStop();return}LZ.i=i;lzMark(i);
+  const u=new SpeechSynthesisUtterance(LZ.sents[i].t);u.lang="it-IT";if(V.voice)u.voice=V.voice;u.rate=V.rate||0.95;
+  u.onend=()=>{if(LZ.run&&LZ.i===i)setTimeout(()=>lzSpeak(i+1),120)};speechSynthesis.speak(u)}
+function lzPlay(i){if(!V.ok){$("#lz-tip").textContent="La lettura ad alta voce non è disponibile su questo browser.";return}
+  speechSynthesis.cancel();LZ.run=true;$("#lz-play").hidden=true;$("#lz-stop").hidden=false;lzSpeak(i||0)}
+function lzStop(){LZ.run=false;LZ.i=-1;if(V.ok)speechSynthesis.cancel();const p=document.getElementById("lz-play"),s=document.getElementById("lz-stop");
+  if(p)p.hidden=false;if(s)s.hidden=true;$$("#lz-body .s.rd").forEach(e=>e.classList.remove("rd"))}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lz]");if(b){lzOpen(b.dataset.lz);return}
+  const s=e.target.closest("#lz-body .s");if(!s)return;
+  if(LZ.hlMode){s.classList.toggle("hl");lzSaveHl()}else lzPlay(+s.dataset.i)});
+$("#lz-back").onclick=()=>{lzStop();lezioni();window.scrollTo(0,0)};
+$("#lz-play").onclick=()=>lzPlay(LZ.i>0?LZ.i:0);
+$("#lz-stop").onclick=lzStop;
+$("#lz-hl").onclick=()=>{LZ.hlMode=!LZ.hlMode;lzHlUi()};
+$("#lz-pdf").onclick=()=>{lzStop();window.print()};
+$("#lz-done").onclick=()=>{const id=LZ.cur.id,L=lzData(),v=!(L.done[id]&&L.done[id].v);L.done[id]={v,t:Date.now()};save();
+  $("#lz-done").textContent=v?"Segna come da rileggere":"Segna come letta";$("#lz-done-msg").textContent=v?"Segnata come letta.":"Da rileggere."};
+$("#lz-quiz").onclick=()=>{lzStop();const l=lzQuiz(LZ.cur.id);if(l.length)start("esame",l)};
+
+(function(){const f=()=>{const t=document.querySelector("header.top");if(t)document.documentElement.style.setProperty("--hdr",t.offsetHeight+"px")};f();addEventListener("resize",f)})();
 /* ---------- Copie su file e sincronizzazione GitHub ---------- */
 function mergeIn(B){if(!B||typeof B.stats!=="object")throw new Error("file non valido");
   let nq=0,np=0;const tot=x=>(x.s||0)+(x.c||0);
@@ -393,10 +492,12 @@ function mergeIn(B){if(!B||typeof B.stats!=="object")throw new Error("file non v
     if(!a||tot(b)>tot(a)||(tot(b)===tot(a)&&(b.u||0)>(a.u||0))){S.stats[id]=Object.assign({},b);nq++}});
   const seen=new Set(S.hist.map(x=>x.t));(B.hist||[]).forEach(x=>{if(x&&x.t&&!seen.has(x.t)){S.hist.push(x);seen.add(x.t);np++}});
   S.hist.sort((x,y)=>y.t-x.t);S.hist=S.hist.slice(0,80);
+  if(B.lez){const L=lzData();Object.entries(B.lez.done||{}).forEach(([k,v])=>{if(v&&(!L.done[k]||(v.t||0)>(L.done[k].t||0)))L.done[k]=v});
+    Object.entries(B.lez.hl||{}).forEach(([k,v])=>{if(v&&(!L.hl[k]||(v.t||0)>(L.hl[k].t||0)))L.hl[k]=v})}
   const ids=new Set(S.custom.map(c=>c.id));(B.custom||[]).forEach(c=>{if(c&&c.id&&!ids.has(c.id)){S.custom.push(c);ids.add(c.id)}});
   return {nq,np}}
 function keepLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function refresh(){if(!$("#v-home").hidden)home();if(!$("#v-errori").hidden)errori();if(!$("#v-storico").hidden)storico()}
+function refresh(){if(!$("#v-lezioni").hidden&&$("#lz-view").hidden)lezioni();if(!$("#v-home").hidden)home();if(!$("#v-errori").hidden)errori();if(!$("#v-storico").hidden)storico()}
 $("#bk-out").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));
   a.download="archivio-quiz-vigilanza.json";document.body.appendChild(a);a.click();a.remove()};
 $("#mg-b").onclick=()=>$("#mg-in").click();

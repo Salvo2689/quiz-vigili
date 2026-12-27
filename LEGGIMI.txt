@@ -1,17 +1,30 @@
-QUIZ VIGILANZA FLORIDIA - versione GitHub
+QUIZ VIGILANZA FLORIDIA - versione GitHub 2
 
 FILE
-- index.html    l'app
+- index.html    l'app (quiz, lezioni, lettura vocale, evidenziatore, sincronizzazione)
 - domande.js    la banca dati delle domande
+- lezioni.js    le lezioni (capitoli del manuale spiegati)
+- lezioni.pdf   tutte le lezioni in PDF da scaricare o stampare
 - manifest.json, icon-180.png, icon-512.png   icona e nome per iPhone e Mac
-(in futuro: lezioni.js con le lezioni del libro)
 
-AGGIORNARE
-1. Apri il repository quiz-vigilanza su github.com.
-2. Add file > Upload files > trascina SOLO i file nuovi che ti ho mandato.
+AGGIORNARE (ogni volta che ricevi file nuovi)
+1. Apri il repository quiz-vigili su github.com.
+2. Add file > Upload files > trascina SOLO i file nuovi ricevuti.
 3. Commit changes. Dopo 1-2 minuti l'app online e' aggiornata.
 4. Chiudi del tutto l'app e riaprila (su Mac: Cmd+R).
-Lo storico non si perde: sta nel Gist segreto e nel dispositivo, non in questi file.
+Lo storico, le lezioni lette e le evidenziazioni non si perdono:
+stanno nel Gist segreto e nel dispositivo, non in questi file.
+
+PROTOCOLLO PER I NUOVI CAPITOLI
+1. Fotografa le pagine (doppia pagina va bene, testo dritto, niente dita sul testo).
+2. Mandale in chat indicando fino a che pagina sei arrivato.
+3. Ricevi: lezioni.js, domande.js, lezioni.pdf (e index.html se cambia l'app).
+4. Caricali su GitHub come sopra.
+
+SINCRONIZZAZIONE
+Automatica: dopo ogni quiz, ogni evidenziazione e ogni "Segna come letta",
+e ogni volta che riapri l'app. "Sincronizza ora" serve solo per sicurezza
+prima di passare da un dispositivo all'altro, o se eri senza internet.
 
 NON FARE MAI
 - Non cancellare o rinominare i file.
