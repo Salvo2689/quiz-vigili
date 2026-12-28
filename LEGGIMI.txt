@@ -1,10 +1,11 @@
-QUIZ VIGILANZA FLORIDIA - versione 4
+QUIZ VIGILANZA FLORIDIA - versione 5
 
 FILE
 - index.html    l'app (quiz, lezioni, lettura vocale, evidenziatore, sincronizzazione)
 - domande.js    la banca dati delle domande
 - lezioni.js    le lezioni (capitoli del manuale spiegati)
-- lezioni.pdf   tutte le lezioni in PDF da scaricare o stampare
+- lezioni.pdf   teoria Parte XII (Codice della strada) in PDF
+- teoria-penale-commercio-ambiente.pdf   teoria Parti III, IV, IX, X, XI in PDF
 - manifest.json, icon-180.png, icon-512.png   icona e nome per iPhone e Mac
 
 AGGIORNARE (ogni volta che ricevi file nuovi)
@@ -14,6 +15,12 @@ AGGIORNARE (ogni volta che ricevi file nuovi)
 4. Chiudi del tutto l'app e riaprila (su Mac: Cmd+R).
 Lo storico, le lezioni lette e le evidenziazioni non si perdono:
 stanno nel Gist segreto e nel dispositivo, non in questi file.
+
+NOVITA' (versione 5, 28/12/2026)
+- Teoria da indice delle Parti III (penale), IV (procedura e PG), IX (igiene e
+  sanita'), X (commercio), XI (edilizia, demanio, ambiente): 40 capitoli, PDF di
+  53 pagine, 211 domande nuove divise per capitolo.
+- In "Domande da indice" la sequenza si puo' fare per Parte intera o per capitolo.
 
 NOVITA' (versione 4, 28/12/2026)
 - La versione si legge in alto accanto al titolo: se non vedi "Versione 4",

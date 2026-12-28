@@ -52,7 +52,7 @@ main{max-width:860px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:16px}
 .ver{font-size:11.5px;font-weight:600;color:var(--mute);background:var(--line);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 </style>
 <header class="top"><div class="top-in">
-  <div class="brand"><i></i>Quiz Vigilanza Floridia <span class="ver" id="ver">Versione 4 · 28/12/2026</span></div>
+  <div class="brand"><i></i>Quiz Vigilanza Floridia <span class="ver" id="ver">Versione 5 · 28/12/2026</span></div>
   <button class="tab" data-go="home" aria-current="true">Inizio</button>
   <button class="tab" data-go="lezioni">Lezioni</button>
   <button class="tab" data-go="errori">Errori</button>
@@ -124,7 +124,7 @@ input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1
     <textarea id="imp" rows="5" style="width:100%" placeholder="Codice della strada | Limite di velocità nei centri abitati? | 50 km/h | 70 km/h | 40 km/h"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" id="imp-go">Aggiungi alla banca</button><span class="small mute" id="imp-msg"></span></div>
   </details>
-  <p class="small mute" style="margin:0">Le domande sono state scritte per esercitarsi sulle materie del bando: non sono la banca dati ufficiale del concorso. Le risposte delle domande attive sono state confrontate con i testi di legge consultati online il 9 dicembre 2026, comprese le leggi regionali siciliane. Versione 4 (28 dicembre 2026), banca dati 8: teoria da indice della Parte XII, domande in sequenza per materia o argomento, simulazione su tutte le domande, domande essenziali per ogni legge.</p>
+  <p class="small mute" style="margin:0">Le domande sono state scritte per esercitarsi sulle materie del bando: non sono la banca dati ufficiale del concorso. Le risposte delle domande attive sono state confrontate con i testi di legge consultati online il 9 dicembre 2026, comprese le leggi regionali siciliane. Versione 5 (28 dicembre 2026), banca dati 9: teoria da indice delle Parti III, IV, IX, X, XI e XII, domande in sequenza per materia o argomento, simulazione su tutte le domande, domande essenziali per ogni legge.</p>
 </section>
 
 <style>
@@ -275,7 +275,8 @@ async function pushDb(){if(!dbReady||!col)return;if(pushing){pending=true;return
   dbReady=true;if(S.ts&&(!a.exists||(a.data().ts||0)<S.ts))pushDb();
 }catch(e){console.error(e)}})();
 
-const LZT={};(typeof LEZIONI!=="undefined"?LEZIONI:[]).forEach(l=>LZT[l.id]=l.titolo);
+const LZT={},LZG={};(typeof LEZIONI!=="undefined"?LEZIONI:[]).forEach(l=>{LZT[l.id]=l.titolo;LZG[l.id]=l.gruppo||""});
+const gShort=g=>String(g||"").replace(/^Teoria da indice – /,"");
 function bank(){const b=Q.map((r,i)=>({id:"q"+i,m:M[r[0]],q:r[1],o:[r[2],r[3],r[4]],e:r[5],lz:r[6]||"",ar:r[6]?(LZT[r[6]]||r[6]):""})).filter((q,i)=>!OFF.has(i));
   S.custom.forEach(c=>b.push({id:c.id,m:c.m,q:c.q,o:c.o,e:""}));return b}
 function rac(){try{return localStorage.getItem("quizvig.rac")==="indice"?"indice":"materie"}catch(e){return "materie"}}
@@ -311,7 +312,9 @@ $("#m-none").onclick=()=>{selM=new Set();home()};
 $("#rac").onclick=e=>{const b=e.target.closest("[data-rac]");if(!b)return;try{localStorage.setItem("quizvig.rac",b.dataset.rac)}catch(x){}home()};
 /* ---------- Sequenza ---------- */
 function sqSets(){const b=pool(),ix=rac()==="indice",out=[];
-  if(ix&&b.length)out.push({key:"indice:*",label:"Tutta la Parte XII (tutti gli argomenti)",list:b});
+  if(ix){const GO=Object.values(LZG);[...new Set(b.map(q=>LZG[q.lz]||""))].sort((x,y)=>GO.indexOf(x)-GO.indexOf(y)).forEach(G=>{const lst=b.filter(q=>(LZG[q.lz]||"")===G),pxii=/Parte XII/.test(G);
+      out.push({key:pxii?"indice:*":"indice:*"+G,label:"Tutta la "+gShort(G),list:lst});
+      [...new Set(lst.map(grp))].forEach(g=>out.push({key:"indice:"+g,label:"› "+g,list:lst.filter(q=>grp(q)===g)}))});return out}
   [...new Set(b.map(grp))].forEach(g=>out.push({key:rac()+":"+g,label:g,list:b.filter(q=>grp(q)===g)}));return out}
 function sqSeq(){if(!S.seq||typeof S.seq!=="object")S.seq={};return S.seq}
 function sqCur(){return sqSets().find(x=>x.key===$("#sq-set").value)||sqSets()[0]}
@@ -495,9 +498,8 @@ function lzQuiz(id){return bank().filter(q=>q.lz===id)}
 function lezioni(){const L=lzData();$("#lz-view").hidden=true;$("#lz-list").hidden=false;
   const list=(typeof LEZIONI!=="undefined"?LEZIONI:[]);
   $("#lz-list").innerHTML='<h2 style="font-size:20px;margin-bottom:6px">Lezioni</h2><p class="small mute" style="margin:0 0 6px">Spiegazioni semplici costruite sull’indice del manuale, controllate sulle leggi in vigore. Puoi ascoltarle, evidenziarle, stamparle e fare il quiz di ogni capitolo.</p>'+
-   (list.length?list.map((l,i)=>{const gh=(l.gruppo&&(i===0||list[i-1].gruppo!==l.gruppo))?`<h3 class="lz-grp">${esc(l.gruppo)}</h3><p class="small" style="margin:0 0 4px"><a href="lezioni.pdf" target="_blank" rel="noopener">Scarica tutta la teoria in PDF</a></p>`:"";const d=L.done[l.id]&&L.done[l.id].v,n=(L.hl[l.id]&&L.hl[l.id].h||[]).length,nq=lzQuiz(l.id).length;
-     return gh+`<div class="lz-item"><div><h3>${esc(l.titolo)}</h3><div class="small mute">${esc(l.parte)} · ${d?"✓ letta":"da leggere"}${n?` · ${n} evidenziat${n===1?"a":"e"}`:""}${nq?` · ${nq} domande`:""}</div></div><button class="btn sm${d?"":" pri"}" data-lz="${esc(l.id)}">${d?"Rileggi":"Apri"}</button></div>`}).join(""):'<p>Nessuna lezione ancora.</p>')+
-   '<p class="small" style="margin-top:10px"><a href="lezioni.pdf" target="_blank" rel="noopener">Scarica tutte le lezioni in PDF</a></p>'}
+   (list.length?list.map((l,i)=>{const gh=(l.gruppo&&(i===0||list[i-1].gruppo!==l.gruppo))?`<h3 class="lz-grp">${esc(l.gruppo)}</h3><p class="small" style="margin:0 0 4px"><a href="${esc(l.pdf||"lezioni.pdf")}" target="_blank" rel="noopener">Scarica questa teoria in PDF</a></p>`:"";const d=L.done[l.id]&&L.done[l.id].v,n=(L.hl[l.id]&&L.hl[l.id].h||[]).length,nq=lzQuiz(l.id).length;
+     return gh+`<div class="lz-item"><div><h3>${esc(l.titolo)}</h3><div class="small mute">${esc(l.parte)} · ${d?"✓ letta":"da leggere"}${n?` · ${n} evidenziat${n===1?"a":"e"}`:""}${nq?` · ${nq} domande`:""}</div></div><button class="btn sm${d?"":" pri"}" data-lz="${esc(l.id)}">${d?"Rileggi":"Apri"}</button></div>`}).join(""):'<p>Nessuna lezione ancora.</p>')}
 function lzOpen(id){const l=LEZIONI.find(x=>x.id===id);if(!l)return;LZ.cur=l;lzStop();
   const hl=new Set((lzData().hl[id]||{}).h||[]);LZ.sents=[];
   let html=`<h1>${esc(l.titolo)}</h1><p class="lz-note">${esc(l.fonte)}</p>`;
