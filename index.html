@@ -49,9 +49,10 @@ main{max-width:860px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:16px}
 .chip{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--acc-soft);color:var(--acc)}
 .chip.ko{background:var(--ko-soft);color:var(--ko)}.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}
 [hidden]{display:none!important}
+.ver{font-size:11.5px;font-weight:600;color:var(--mute);background:var(--line);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 </style>
 <header class="top"><div class="top-in">
-  <div class="brand"><i></i>Quiz Vigilanza Floridia</div>
+  <div class="brand"><i></i>Quiz Vigilanza Floridia <span class="ver" id="ver">Versione 4 · 28/12/2026</span></div>
   <button class="tab" data-go="home" aria-current="true">Inizio</button>
   <button class="tab" data-go="lezioni">Lezioni</button>
   <button class="tab" data-go="errori">Errori</button>
@@ -87,13 +88,8 @@ input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1
     <div class="tile"><b id="t-err">0</b><span>errori da ripassare</span></div>
     <div class="tile"><b id="t-freq">0</b><span>errori frequenti</span></div>
   </div>
-  <div class="card">
-    <h2 style="font-size:18px;margin-bottom:8px">Quali domande</h2>
-    <div class="seg" id="rac"><button class="btn sm" data-rac="materie">Banca per materia</button><button class="btn sm" data-rac="indice">Domande da indice</button></div>
-    <p class="small mute" id="rac-note" style="margin:8px 0 0"></p>
-  </div>
   <div class="modes">
-    <div class="card mode"><h3>Simulazione</h3><p class="small mute">Domande a caso dalle materie scelte, con timer, esito e correzioni.</p><button class="btn pri" data-start="esame">Inizia la prova</button></div>
+    <div class="card mode"><h3>Simulazione</h3><p class="small mute">Domande a caso da tutte le materie scelte, in parti uguali tra le materie, con timer, esito e correzioni.</p><button class="btn pri" data-start="esame">Inizia la prova</button></div>
     <div class="card mode"><h3>Quiz errori</h3><p class="small mute">Solo le domande che hai sbagliato e non hai ancora imparato.</p><button class="btn pri" data-start="errori" id="b-err">Ripassa gli errori</button></div>
     <div class="card mode"><h3>Errori frequenti</h3><p class="small mute">Le domande sbagliate 2 o più volte. Più le sbagli, più volte te le richiede.</p><button class="btn pri" data-start="frequenti" id="b-freq">Allena i frequenti</button></div>
   </div>
@@ -106,13 +102,15 @@ input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1
       <label for="o-r">Velocità della voce<select id="o-r"><option value="0.85">Lenta</option><option value="0.95" selected>Normale</option><option value="1.05">Svelta</option></select></label>
       <label for="o-c">Correzione<select id="o-c"><option value="fine" selected>Alla consegna (esame)</option><option value="subito">Dopo ogni risposta (studio)</option></select></label>
     </div>
-    <p class="small mute" style="margin:14px 0 0"><span id="m-lab">Materie della simulazione</span> <button class="btn sm" id="m-all" style="margin-left:8px">Tutte</button> <button class="btn sm" id="m-none">Nessuna</button></p>
+    <p class="small mute" style="margin:14px 0 0"><span id="m-lab">Materie della simulazione: pesca da tutte le domande, banca e indice insieme</span> <button class="btn sm" id="m-all" style="margin-left:8px">Tutte</button> <button class="btn sm" id="m-none">Nessuna</button></p>
     <div class="mats" id="mats"></div>
     <p class="small mute" id="home-msg" style="margin:12px 0 0"></p>
   </div>
   <div class="card" id="seq-card">
     <h2 style="font-size:18px;margin-bottom:6px">Domande in sequenza</h2>
     <p class="small mute" style="margin:0 0 10px">Sempre nello stesso ordine, a blocchi: fai 1-100, poi riprendi da 101. L'app ricorda da dove ripartire.</p>
+    <div class="seg" id="rac" style="margin-bottom:6px"><button class="btn sm" data-rac="materie">Banca per materia</button><button class="btn sm" data-rac="indice">Domande da indice</button></div>
+    <p class="small mute" id="rac-note" style="margin:0 0 10px"></p>
     <div class="opts">
       <label for="sq-set">Materia o argomento<select id="sq-set"></select></label>
       <label for="sq-n">Quante domande<select id="sq-n"><option>25</option><option>50</option><option selected>100</option></select></label>
@@ -126,7 +124,7 @@ input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1
     <textarea id="imp" rows="5" style="width:100%" placeholder="Codice della strada | Limite di velocità nei centri abitati? | 50 km/h | 70 km/h | 40 km/h"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" id="imp-go">Aggiungi alla banca</button><span class="small mute" id="imp-msg"></span></div>
   </details>
-  <p class="small mute" style="margin:0">Le domande sono state scritte per esercitarsi sulle materie del bando: non sono la banca dati ufficiale del concorso. Le risposte delle domande attive sono state confrontate con i testi di legge consultati online il 9 dicembre 2026, comprese le leggi regionali siciliane. Versione GitHub 3 (28 dicembre 2026), banca dati 7: teoria da indice della Parte XII (11 capitoli), domande da indice per argomento e domande in sequenza.</p>
+  <p class="small mute" style="margin:0">Le domande sono state scritte per esercitarsi sulle materie del bando: non sono la banca dati ufficiale del concorso. Le risposte delle domande attive sono state confrontate con i testi di legge consultati online il 9 dicembre 2026, comprese le leggi regionali siciliane. Versione 4 (28 dicembre 2026), banca dati 8: teoria da indice della Parte XII, domande in sequenza per materia o argomento, simulazione su tutte le domande, domande essenziali per ogni legge.</p>
 </section>
 
 <style>
@@ -295,22 +293,21 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 
 /* ---------- Inizio ---------- */
 let selM=new Set(M);
-function home(){const b=pool(),ms=[...new Set(b.map(grp))],ix=rac()==="indice";
+function home(){const b=bank(),ms=[...new Set(b.map(q=>q.m))],ix=rac()==="indice";
   $$("#rac [data-rac]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.rac===rac()?"true":"false"));
-  $("#rac-note").textContent=ix?"Solo le domande scritte sulla teoria da indice (Parte XII), divise per argomento. Non si mischiano con la banca per materia.":"Le domande della banca generale, divise per materia. Le domande da indice restano a parte.";
+  $("#rac-note").textContent=ix?"Solo le domande da indice (Parte XII), divise per argomento.":"Solo la banca generale, divisa per materia: le domande da indice restano a parte.";
   $("#t-banca").textContent=b.length;$("#t-prove").textContent=S.hist.length;
   const ne=b.filter(q=>attivo(q.id)).length,nf=b.filter(q=>freq(q.id)).length;
   $("#t-err").textContent=ne;$("#t-freq").textContent=nf;
   $("#b-err").disabled=!ne;$("#b-freq").disabled=!nf;
   ms.forEach(m=>{if(!home.seen.has(m)){home.seen.add(m);selM.add(m)}});
-  $("#mats").innerHTML=ms.map((m,i)=>`<label for="m${i}"><input type="checkbox" id="m${i}" data-m="${esc(m)}" ${selM.has(m)?"checked":""}> <span>${esc(m)} <span class="mute">(${b.filter(q=>grp(q)===m).length})</span></span></label>`).join("");
-  $("#m-lab").textContent=ix?"Argomenti della simulazione":"Materie della simulazione";
+  $("#mats").innerHTML=ms.map((m,i)=>`<label for="m${i}"><input type="checkbox" id="m${i}" data-m="${esc(m)}" ${selM.has(m)?"checked":""}> <span>${esc(m)} <span class="mute">(${b.filter(q=>q.m===m).length})</span></span></label>`).join("");
   sqFill();
   $("#home-msg").textContent=""}
 home.seen=new Set(M);
 $("#mats").addEventListener("change",e=>{const m=e.target.dataset.m;if(!m)return;e.target.checked?selM.add(m):selM.delete(m)});
-$("#m-all").onclick=()=>{pool().forEach(q=>selM.add(grp(q)));home()};
-$("#m-none").onclick=()=>{pool().forEach(q=>selM.delete(grp(q)));home()};
+$("#m-all").onclick=()=>{bank().forEach(q=>selM.add(q.m));home()};
+$("#m-none").onclick=()=>{selM=new Set();home()};
 $("#rac").onclick=e=>{const b=e.target.closest("[data-rac]");if(!b)return;try{localStorage.setItem("quizvig.rac",b.dataset.rac)}catch(x){}home()};
 /* ---------- Sequenza ---------- */
 function sqSets(){const b=pool(),ix=rac()==="indice",out=[];
@@ -337,9 +334,12 @@ $("#imp-go").onclick=()=>{const rows=$("#imp").value.split("\n").map(r=>r.split(
 
 /* ---------- Prova ---------- */
 const T={run:false,mode:"",items:[],i:0,left:0,total:0,t0:0,iv:null,subito:false,pendingGo:null};
-function start(mode,forced,seq){const b=pool(),n=+$("#o-n").value;let list;T.seq=seq||null;T.rac=rac();
+/* simulazione: stesso numero di domande per ogni materia scelta, pescando da banca e indice insieme */
+function mixMat(arr,n){const g={};arr.forEach(q=>(g[q.m]=g[q.m]||[]).push(q));const ks=shuffle(Object.keys(g));ks.forEach(k=>g[k]=shuffle(g[k]));
+  const out=[];let i=0;while(out.length<n&&ks.some(k=>g[k].length)){const k=ks[i%ks.length];if(g[k].length)out.push(g[k].pop());i++}return shuffle(out)}
+function start(mode,forced,seq){const b=bank(),n=+$("#o-n").value;let list;T.seq=seq||null;T.rac=rac();
   if(forced)list=seq?forced.slice():shuffle(forced);
-  else if(mode==="esame")list=shuffle(b.filter(q=>selM.has(grp(q)))).slice(0,n);
+  else if(mode==="esame")list=mixMat(b.filter(q=>selM.has(q.m)),n);
   else if(mode==="errori")list=shuffle(b.filter(q=>attivo(q.id))).slice(0,n);
   else{const p=b.filter(q=>freq(q.id)).sort((x,y)=>stOf(y.id).s-stOf(x.id).s).slice(0,n);list=[];
     p.forEach(q=>{for(let k=0;k<Math.min(stOf(q.id).s,3);k++)list.push(q)});list=shuffle(list);

@@ -1,4 +1,4 @@
-QUIZ VIGILANZA FLORIDIA - versione GitHub 3
+QUIZ VIGILANZA FLORIDIA - versione 4
 
 FILE
 - index.html    l'app (quiz, lezioni, lettura vocale, evidenziatore, sincronizzazione)
@@ -15,13 +15,18 @@ AGGIORNARE (ogni volta che ricevi file nuovi)
 Lo storico, le lezioni lette e le evidenziazioni non si perdono:
 stanno nel Gist segreto e nel dispositivo, non in questi file.
 
-NOVITA' DELLA VERSIONE 3
-- Teoria da indice: Parte XII (Circolazione e infortunistica stradale), tutti gli 11
-  capitoli, in Lezioni e in lezioni.pdf (34 pagine).
-- "Quali domande": Banca per materia oppure Domande da indice (per argomento).
-  Le due raccolte non si mischiano, nemmeno in Quiz errori.
-- Domande in sequenza: scegli materia o argomento, blocco da 25/50/100,
-  l'app ricorda da dove riprendere (anche sull'altro dispositivo).
+NOVITA' (versione 4, 28/12/2026)
+- La versione si legge in alto accanto al titolo: se non vedi "Versione 4",
+  l'iPhone sta ancora mostrando la copia vecchia (chiudi e riapri l'app).
+- Simulazione: pesca da TUTTE le domande (banca e indice insieme),
+  in parti uguali tra le materie scelte.
+- Quiz errori ed Errori frequenti: su tutte le domande.
+- Domande in sequenza: qui scegli "Banca per materia" o "Domande da indice",
+  cosi' le due raccolte non si mischiano. Blocchi da 25/50/100, l'app ricorda
+  da dove riprendere.
+- 28 domande essenziali nuove sulle leggi che mancavano (accesso agli atti,
+  FOIA, nullita', anticorruzione, arresto e fermo, scriminanti, TULPS, ecc.).
+- Teoria da indice: Parte XII completa (11 capitoli), PDF di 34 pagine.
 
 PROTOCOLLO PER I NUOVI CAPITOLI
 1. Fotografa le pagine (doppia pagina va bene, testo dritto, niente dita sul testo).
