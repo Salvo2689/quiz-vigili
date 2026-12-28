@@ -70,8 +70,12 @@ main{max-width:860px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:16px}
 .mode{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .mode h3{font-size:18px}.mode p{margin:0;flex:1}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.opts label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.opts label{display:grid;gap:4px;font-size:14px;font-weight:600;min-width:0}
+select{max-width:100%;min-width:0}
 select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg .btn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.lz-grp{font-family:var(--disp);font-size:17px;margin:14px 0 2px}
 .mats{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 16px;margin-top:8px}
 .mats label{display:flex;gap:8px;align-items:flex-start;font-size:14.5px}
 @media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.modes,.opts,.mats{grid-template-columns:1fr}}
@@ -82,6 +86,11 @@ select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px 
     <div class="tile"><b id="t-prove">0</b><span>prove svolte</span></div>
     <div class="tile"><b id="t-err">0</b><span>errori da ripassare</span></div>
     <div class="tile"><b id="t-freq">0</b><span>errori frequenti</span></div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:18px;margin-bottom:8px">Quali domande</h2>
+    <div class="seg" id="rac"><button class="btn sm" data-rac="materie">Banca per materia</button><button class="btn sm" data-rac="indice">Domande da indice</button></div>
+    <p class="small mute" id="rac-note" style="margin:8px 0 0"></p>
   </div>
   <div class="modes">
     <div class="card mode"><h3>Simulazione</h3><p class="small mute">Domande a caso dalle materie scelte, con timer, esito e correzioni.</p><button class="btn pri" data-start="esame">Inizia la prova</button></div>
@@ -97,9 +106,19 @@ select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px 
       <label for="o-r">Velocità della voce<select id="o-r"><option value="0.85">Lenta</option><option value="0.95" selected>Normale</option><option value="1.05">Svelta</option></select></label>
       <label for="o-c">Correzione<select id="o-c"><option value="fine" selected>Alla consegna (esame)</option><option value="subito">Dopo ogni risposta (studio)</option></select></label>
     </div>
-    <p class="small mute" style="margin:14px 0 0">Materie della simulazione <button class="btn sm" id="m-all" style="margin-left:8px">Tutte</button> <button class="btn sm" id="m-none">Nessuna</button></p>
+    <p class="small mute" style="margin:14px 0 0"><span id="m-lab">Materie della simulazione</span> <button class="btn sm" id="m-all" style="margin-left:8px">Tutte</button> <button class="btn sm" id="m-none">Nessuna</button></p>
     <div class="mats" id="mats"></div>
     <p class="small mute" id="home-msg" style="margin:12px 0 0"></p>
+  </div>
+  <div class="card" id="seq-card">
+    <h2 style="font-size:18px;margin-bottom:6px">Domande in sequenza</h2>
+    <p class="small mute" style="margin:0 0 10px">Sempre nello stesso ordine, a blocchi: fai 1-100, poi riprendi da 101. L'app ricorda da dove ripartire.</p>
+    <div class="opts">
+      <label for="sq-set">Materia o argomento<select id="sq-set"></select></label>
+      <label for="sq-n">Quante domande<select id="sq-n"><option>25</option><option>50</option><option selected>100</option></select></label>
+      <label for="sq-from">Parti dalla domanda n.<input id="sq-from" type="number" min="1" value="1" inputmode="numeric"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="sq-go">Inizia la sequenza</button><span class="small mute" id="sq-info"></span></div>
   </div>
   <details class="card">
     <summary style="font-weight:700;cursor:pointer">Aggiungi le tue domande</summary>
@@ -107,7 +126,7 @@ select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px 
     <textarea id="imp" rows="5" style="width:100%" placeholder="Codice della strada | Limite di velocità nei centri abitati? | 50 km/h | 70 km/h | 40 km/h"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" id="imp-go">Aggiungi alla banca</button><span class="small mute" id="imp-msg"></span></div>
   </details>
-  <p class="small mute" style="margin:0">Le domande sono state scritte per esercitarsi sulle materie del bando: non sono la banca dati ufficiale del concorso. Le risposte delle domande attive sono state confrontate con i testi di legge consultati online il 9 dicembre 2026, comprese le leggi regionali siciliane. Versione GitHub 2 (27 dicembre 2026), banca dati 6, con lettura vocale e sincronizzazione.</p>
+  <p class="small mute" style="margin:0">Le domande sono state scritte per esercitarsi sulle materie del bando: non sono la banca dati ufficiale del concorso. Le risposte delle domande attive sono state confrontate con i testi di legge consultati online il 9 dicembre 2026, comprese le leggi regionali siciliane. Versione GitHub 3 (28 dicembre 2026), banca dati 7: teoria da indice della Parte XII (11 capitoli), domande da indice per argomento e domande in sequenza.</p>
 </section>
 
 <style>
@@ -258,8 +277,12 @@ async function pushDb(){if(!dbReady||!col)return;if(pushing){pending=true;return
   dbReady=true;if(S.ts&&(!a.exists||(a.data().ts||0)<S.ts))pushDb();
 }catch(e){console.error(e)}})();
 
-function bank(){const b=Q.map((r,i)=>({id:"q"+i,m:M[r[0]],q:r[1],o:[r[2],r[3],r[4]],e:r[5],lz:r[6]||""})).filter((q,i)=>!OFF.has(i));
+const LZT={};(typeof LEZIONI!=="undefined"?LEZIONI:[]).forEach(l=>LZT[l.id]=l.titolo);
+function bank(){const b=Q.map((r,i)=>({id:"q"+i,m:M[r[0]],q:r[1],o:[r[2],r[3],r[4]],e:r[5],lz:r[6]||"",ar:r[6]?(LZT[r[6]]||r[6]):""})).filter((q,i)=>!OFF.has(i));
   S.custom.forEach(c=>b.push({id:c.id,m:c.m,q:c.q,o:c.o,e:""}));return b}
+function rac(){try{return localStorage.getItem("quizvig.rac")==="indice"?"indice":"materie"}catch(e){return "materie"}}
+function pool(){const b=bank();return rac()==="indice"?b.filter(q=>q.lz):b.filter(q=>!q.lz)}
+const grp=q=>rac()==="indice"?(q.ar||q.m):q.m;
 const stOf=id=>S.stats[id]||{s:0,c:0,k:0};
 const attivo=id=>{const s=stOf(id);return s.s>0&&(s.k||0)<2};
 const freq=id=>{const s=stOf(id);return s.s>=2&&(s.k||0)<2};
@@ -272,18 +295,40 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 
 /* ---------- Inizio ---------- */
 let selM=new Set(M);
-function home(){const b=bank(),ms=[...new Set(b.map(q=>q.m))];
+function home(){const b=pool(),ms=[...new Set(b.map(grp))],ix=rac()==="indice";
+  $$("#rac [data-rac]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.rac===rac()?"true":"false"));
+  $("#rac-note").textContent=ix?"Solo le domande scritte sulla teoria da indice (Parte XII), divise per argomento. Non si mischiano con la banca per materia.":"Le domande della banca generale, divise per materia. Le domande da indice restano a parte.";
   $("#t-banca").textContent=b.length;$("#t-prove").textContent=S.hist.length;
   const ne=b.filter(q=>attivo(q.id)).length,nf=b.filter(q=>freq(q.id)).length;
   $("#t-err").textContent=ne;$("#t-freq").textContent=nf;
   $("#b-err").disabled=!ne;$("#b-freq").disabled=!nf;
   ms.forEach(m=>{if(!home.seen.has(m)){home.seen.add(m);selM.add(m)}});
-  $("#mats").innerHTML=ms.map((m,i)=>`<label for="m${i}"><input type="checkbox" id="m${i}" data-m="${esc(m)}" ${selM.has(m)?"checked":""}> <span>${esc(m)} <span class="mute">(${b.filter(q=>q.m===m).length})</span></span></label>`).join("");
+  $("#mats").innerHTML=ms.map((m,i)=>`<label for="m${i}"><input type="checkbox" id="m${i}" data-m="${esc(m)}" ${selM.has(m)?"checked":""}> <span>${esc(m)} <span class="mute">(${b.filter(q=>grp(q)===m).length})</span></span></label>`).join("");
+  $("#m-lab").textContent=ix?"Argomenti della simulazione":"Materie della simulazione";
+  sqFill();
   $("#home-msg").textContent=""}
 home.seen=new Set(M);
 $("#mats").addEventListener("change",e=>{const m=e.target.dataset.m;if(!m)return;e.target.checked?selM.add(m):selM.delete(m)});
-$("#m-all").onclick=()=>{selM=new Set(bank().map(q=>q.m));home()};
-$("#m-none").onclick=()=>{selM=new Set();home()};
+$("#m-all").onclick=()=>{pool().forEach(q=>selM.add(grp(q)));home()};
+$("#m-none").onclick=()=>{pool().forEach(q=>selM.delete(grp(q)));home()};
+$("#rac").onclick=e=>{const b=e.target.closest("[data-rac]");if(!b)return;try{localStorage.setItem("quizvig.rac",b.dataset.rac)}catch(x){}home()};
+/* ---------- Sequenza ---------- */
+function sqSets(){const b=pool(),ix=rac()==="indice",out=[];
+  if(ix&&b.length)out.push({key:"indice:*",label:"Tutta la Parte XII (tutti gli argomenti)",list:b});
+  [...new Set(b.map(grp))].forEach(g=>out.push({key:rac()+":"+g,label:g,list:b.filter(q=>grp(q)===g)}));return out}
+function sqSeq(){if(!S.seq||typeof S.seq!=="object")S.seq={};return S.seq}
+function sqCur(){return sqSets().find(x=>x.key===$("#sq-set").value)||sqSets()[0]}
+function sqFill(){const sets=sqSets(),sel=$("#sq-set"),old=sel.value;
+  sel.innerHTML=sets.map(x=>`<option value="${esc(x.key)}">${esc(x.label)} (${x.list.length})</option>`).join("");
+  if(sets.some(x=>x.key===old))sel.value=old;sqFrom()}
+function sqFrom(){const c=sqCur();if(!c){$("#sq-info").textContent="";return}const r=sqSeq()[c.key];let nx=r&&r.next?r.next:1;if(nx>c.list.length)nx=1;
+  $("#sq-from").value=nx;$("#sq-from").max=c.list.length;sqInfo()}
+function sqInfo(){const c=sqCur();if(!c)return;const f=Math.max(1,Math.min(+$("#sq-from").value||1,c.list.length)),to=Math.min(f+(+$("#sq-n").value)-1,c.list.length);
+  const r=sqSeq()[c.key];$("#sq-info").textContent=`Domande ${f}-${to} di ${c.list.length}`+(r&&r.next?` · ultimo blocco finito alla ${r.next-1}`:"")}
+$("#sq-set").onchange=sqFrom;$("#sq-n").onchange=sqInfo;$("#sq-from").oninput=sqInfo;
+$("#sq-go").onclick=()=>{const c=sqCur();if(!c||!c.list.length){$("#sq-info").textContent="Nessuna domanda in questa raccolta.";return}
+  const f=Math.max(1,Math.min(+$("#sq-from").value||1,c.list.length)),k=+$("#sq-n").value;
+  start("seq",c.list.slice(f-1,f-1+k),{off:f-1,key:c.key,label:c.label,tot:c.list.length})};
 $("#imp-go").onclick=()=>{const rows=$("#imp").value.split("\n").map(r=>r.split("|").map(x=>x.trim())).filter(r=>r.length>=4&&r.every(x=>x));
   if(!rows.length){$("#imp-msg").textContent="Nessuna riga valida: servono almeno materia, domanda, risposta giusta e una sbagliata.";return}
   let n=0;rows.forEach(r=>{const key=r[1].toLowerCase();if(S.custom.some(c=>c.q.toLowerCase()===key))return;
@@ -292,15 +337,15 @@ $("#imp-go").onclick=()=>{const rows=$("#imp").value.split("\n").map(r=>r.split(
 
 /* ---------- Prova ---------- */
 const T={run:false,mode:"",items:[],i:0,left:0,total:0,t0:0,iv:null,subito:false,pendingGo:null};
-function start(mode,forced){const b=bank(),n=+$("#o-n").value;let list;
-  if(forced)list=shuffle(forced);
-  else if(mode==="esame")list=shuffle(b.filter(q=>selM.has(q.m))).slice(0,n);
+function start(mode,forced,seq){const b=pool(),n=+$("#o-n").value;let list;T.seq=seq||null;T.rac=rac();
+  if(forced)list=seq?forced.slice():shuffle(forced);
+  else if(mode==="esame")list=shuffle(b.filter(q=>selM.has(grp(q)))).slice(0,n);
   else if(mode==="errori")list=shuffle(b.filter(q=>attivo(q.id))).slice(0,n);
   else{const p=b.filter(q=>freq(q.id)).sort((x,y)=>stOf(y.id).s-stOf(x.id).s).slice(0,n);list=[];
     p.forEach(q=>{for(let k=0;k<Math.min(stOf(q.id).s,3);k++)list.push(q)});list=shuffle(list);
     for(let i=1;i<list.length;i++)if(list[i]===list[i-1]){const j=list.findIndex((x,k)=>k>i&&x!==list[i]);if(j>0)[list[i],list[j]]=[list[j],list[i]]}}
   if(!list.length){$("#home-msg").textContent=mode==="esame"?"Scegli almeno una materia per iniziare.":"Non ci sono ancora domande per questa modalità.";return}
-  T.mode=forced?"errori":mode;T.items=list.map(q=>({q,ord:shuffle(q.o.map((_,k)=>k)),a:null,flag:false}));T.i=0;
+  T.mode=seq?"seq":forced?"errori":mode;T.items=list.map(q=>({q,ord:shuffle(q.o.map((_,k)=>k)),a:null,flag:false}));T.i=0;
   T.subito=$("#o-c").value==="subito";const tv=$("#o-t").value;T.total=tv==="auto"?list.length*60:+tv*60;T.left=T.total;T.t0=Date.now();T.run=true;
   clearInterval(T.iv);if(T.total)T.iv=setInterval(tick,1000);
   $("#q-confirm").hidden=true;go("quiz");draw();drawTimer()}
@@ -308,8 +353,8 @@ function tick(){T.left=Math.max(0,T.total-Math.round((Date.now()-T.t0)/1000));dr
 function drawTimer(){const el=$("#q-timer");if(!T.total){el.textContent="Senza timer";el.classList.remove("low");return}
   el.textContent=String(Math.floor(T.left/60)).padStart(2,"0")+":"+String(T.left%60).padStart(2,"0");el.classList.toggle("low",T.left<=60)}
 function draw(){const it=T.items[T.i],n=T.items.length,done=T.items.filter(x=>x.a!==null).length;
-  $("#q-pos").textContent=`Domanda ${T.i+1} di ${n}`;$("#q-prog").style.width=(done/n*100)+"%";
-  $("#q-mat").textContent=it.q.m;const s=stOf(it.q.id).s,c=$("#q-cnt");c.hidden=!s;c.textContent=s===1?"Sbagliata 1 volta":`Sbagliata ${s} volte`;
+  $("#q-pos").textContent=T.seq?`Domanda n. ${T.seq.off+T.i+1} · ${T.i+1} di ${n}`:`Domanda ${T.i+1} di ${n}`;$("#q-prog").style.width=(done/n*100)+"%";
+  $("#q-mat").textContent=it.q.ar||it.q.m;const s=stOf(it.q.id).s,c=$("#q-cnt");c.hidden=!s;c.textContent=s===1?"Sbagliata 1 volta":`Sbagliata ${s} volte`;
   $("#q-text").textContent=it.q.q;const lock=T.subito&&it.a!==null;
   $("#q-ans").innerHTML=it.ord.map((k,p)=>{let cl="an";if(lock){if(k===0)cl+=" right";else if(it.a===k)cl+=" wrong"}else if(it.a===k)cl+=" sel";
     return `<button class="${cl}" data-k="${k}" ${lock?"disabled":""}><b>${"ABCD"[p]}</b><span>${esc(it.q.o[k])}</span></button>`}).join("");
@@ -337,11 +382,13 @@ document.addEventListener("keydown",e=>{if(!T.run||e.target.matches("textarea,se
 let lastWrong=[],onlyWrong=false;
 function finish(){if(!T.run)return;T.run=false;clearInterval(T.iv);const now=Date.now(),sec=Math.round((now-T.t0)/1000);
   let ok=0,ko=0,nd=0;const perM={};
-  T.items.forEach(it=>{const m=perM[it.q.m]||(perM[it.q.m]={ok:0,n:0});m.n++;
+  T.items.forEach(it=>{const g=it.q.ar||it.q.m,m=perM[g]||(perM[g]={ok:0,n:0});m.n++;
     if(it.a===null){nd++;return}const s=S.stats[it.q.id]||(S.stats[it.q.id]={s:0,c:0,k:0});
     if(it.a===0){ok++;m.ok++;s.c++;s.k=(s.k||0)+1}else{ko++;s.s++;s.k=0;s.u=now}});
   const n=T.items.length,pct=Math.round(ok/n*100);
-  S.hist.unshift({t:now,mode:T.mode,n,ok,ko,nd,sec});S.hist=S.hist.slice(0,80);save();
+  const he={t:now,mode:T.mode,n,ok,ko,nd,sec};
+  if(T.seq){const nx=T.seq.off+n+1;sqSeq()[T.seq.key]={next:nx>T.seq.tot?1:nx,t:now};he.lab=T.seq.label+" "+(T.seq.off+1)+"-"+(T.seq.off+n)}
+  S.hist.unshift(he);S.hist=S.hist.slice(0,80);save();
   lastWrong=[...new Set(T.items.filter(it=>it.a!==null&&it.a!==0).map(it=>it.q))];
   $("#e-score").textContent=ok+"/"+n;$("#e-sub").textContent=pct+"% di risposte giuste";
   const v=$("#e-verd");v.className="chip "+(pct>=70?"ok":"ko");v.textContent=pct>=70?"Sopra la soglia del 70%":"Sotto la soglia del 70%";
@@ -369,9 +416,9 @@ function errori(){const f=$("#er-f").value;let b=bank().filter(q=>stOf(q.id).s>0
 $("#er-f").onchange=errori;
 $("#er-reset").onclick=()=>$("#er-reset-yes").hidden=false;
 $("#er-reset-yes").onclick=async()=>{S.stats={};S.hist=[];S.ts=Date.now();keepLocal();errori();if(GH.tok&&GH.id){try{await gh("/gists/"+GH.id,{method:"PATCH",body:JSON.stringify({files:{[GFILE]:{content:JSON.stringify(S)}}})});ghMsg("Archivio azzerato anche online.")}catch(e){ghMsg("Azzerato qui, ma non online: riprova.",true)}}};
-const NOMI={esame:"Simulazione",errori:"Quiz errori",frequenti:"Errori frequenti"};
+const NOMI={esame:"Simulazione",errori:"Quiz errori",frequenti:"Errori frequenti",seq:"In sequenza"};
 function storico(){$("#st-list").innerHTML=S.hist.map(h=>{const p=Math.round(h.ok/h.n*100);
-  return `<div class="bar"><span>${new Date(h.t).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${NOMI[h.mode]||h.mode} <span class="mute">(${fmt(h.sec)})</span></span><span class="tr"><i style="width:${p}%"></i></span><span>${h.ok}/${h.n}</span></div>`}).join("")||'<p class="mute" style="margin:0">Non hai ancora svolto prove.</p>'}
+  return `<div class="bar"><span>${new Date(h.t).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${NOMI[h.mode]||h.mode}${h.lab?" · "+esc(h.lab):""} <span class="mute">(${fmt(h.sec)})</span></span><span class="tr"><i style="width:${p}%"></i></span><span>${h.ok}/${h.n}</span></div>`}).join("")||'<p class="mute" style="margin:0">Non hai ancora svolto prove.</p>'}
 
 home();
 
@@ -423,7 +470,7 @@ let kPrev=null;
 document.addEventListener("keydown",()=>{kPrev=T.run?{i:T.i,a:T.items[T.i].a}:null},true);
 document.addEventListener("keydown",()=>{if(!kPrev||!T.run)return;const it=T.items[T.i];
   if(T.i!==kPrev.i)readQ();else if(it.a!==null&&it.a!==kPrev.a)voiceAnswer();kPrev=null});
-{const s0=start;start=function(m,f){s0(m,f);voiceBtn();if(T.run)readQ()}}
+{const s0=start;start=function(m,f,x){s0(m,f,x);voiceBtn();if(T.run)readQ()}}
 {const f0=finish;finish=function(){hush();f0()}}
 {const g0=go;go=function(v){if(v!=="quiz")hush();g0(v)}}
 
@@ -447,9 +494,9 @@ function lzFmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
 function lzQuiz(id){return bank().filter(q=>q.lz===id)}
 function lezioni(){const L=lzData();$("#lz-view").hidden=true;$("#lz-list").hidden=false;
   const list=(typeof LEZIONI!=="undefined"?LEZIONI:[]);
-  $("#lz-list").innerHTML='<h2 style="font-size:20px;margin-bottom:6px">Lezioni</h2><p class="small mute" style="margin:0 0 6px">Spiegazioni semplici del manuale, controllate sulle leggi in vigore. Puoi ascoltarle, evidenziarle e stamparle.</p>'+
-   (list.length?list.map(l=>{const d=L.done[l.id]&&L.done[l.id].v,n=(L.hl[l.id]&&L.hl[l.id].h||[]).length,nq=lzQuiz(l.id).length;
-     return `<div class="lz-item"><div><h3>${esc(l.titolo)}</h3><div class="small mute">${esc(l.parte)} · ${d?"✓ letta":"da leggere"}${n?` · ${n} evidenziat${n===1?"a":"e"}`:""}${nq?` · ${nq} domande`:""}</div></div><button class="btn sm${d?"":" pri"}" data-lz="${esc(l.id)}">${d?"Rileggi":"Apri"}</button></div>`}).join(""):'<p>Nessuna lezione ancora.</p>')+
+  $("#lz-list").innerHTML='<h2 style="font-size:20px;margin-bottom:6px">Lezioni</h2><p class="small mute" style="margin:0 0 6px">Spiegazioni semplici costruite sull’indice del manuale, controllate sulle leggi in vigore. Puoi ascoltarle, evidenziarle, stamparle e fare il quiz di ogni capitolo.</p>'+
+   (list.length?list.map((l,i)=>{const gh=(l.gruppo&&(i===0||list[i-1].gruppo!==l.gruppo))?`<h3 class="lz-grp">${esc(l.gruppo)}</h3><p class="small" style="margin:0 0 4px"><a href="lezioni.pdf" target="_blank" rel="noopener">Scarica tutta la teoria in PDF</a></p>`:"";const d=L.done[l.id]&&L.done[l.id].v,n=(L.hl[l.id]&&L.hl[l.id].h||[]).length,nq=lzQuiz(l.id).length;
+     return gh+`<div class="lz-item"><div><h3>${esc(l.titolo)}</h3><div class="small mute">${esc(l.parte)} · ${d?"✓ letta":"da leggere"}${n?` · ${n} evidenziat${n===1?"a":"e"}`:""}${nq?` · ${nq} domande`:""}</div></div><button class="btn sm${d?"":" pri"}" data-lz="${esc(l.id)}">${d?"Rileggi":"Apri"}</button></div>`}).join(""):'<p>Nessuna lezione ancora.</p>')+
    '<p class="small" style="margin-top:10px"><a href="lezioni.pdf" target="_blank" rel="noopener">Scarica tutte le lezioni in PDF</a></p>'}
 function lzOpen(id){const l=LEZIONI.find(x=>x.id===id);if(!l)return;LZ.cur=l;lzStop();
   const hl=new Set((lzData().hl[id]||{}).h||[]);LZ.sents=[];
@@ -494,6 +541,7 @@ function mergeIn(B){if(!B||typeof B.stats!=="object")throw new Error("file non v
   S.hist.sort((x,y)=>y.t-x.t);S.hist=S.hist.slice(0,80);
   if(B.lez){const L=lzData();Object.entries(B.lez.done||{}).forEach(([k,v])=>{if(v&&(!L.done[k]||(v.t||0)>(L.done[k].t||0)))L.done[k]=v});
     Object.entries(B.lez.hl||{}).forEach(([k,v])=>{if(v&&(!L.hl[k]||(v.t||0)>(L.hl[k].t||0)))L.hl[k]=v})}
+  if(B.seq&&typeof B.seq==="object"){const Q2=sqSeq();Object.entries(B.seq).forEach(([k,v])=>{if(v&&(!Q2[k]||(v.t||0)>(Q2[k].t||0)))Q2[k]=v})}
   const ids=new Set(S.custom.map(c=>c.id));(B.custom||[]).forEach(c=>{if(c&&c.id&&!ids.has(c.id)){S.custom.push(c);ids.add(c.id)}});
   return {nq,np}}
 function keepLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
